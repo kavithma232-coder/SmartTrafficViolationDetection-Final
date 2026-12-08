@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User management | Smart Traffic Violation Detection</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #f1f5fb;
+            color: #102b4e;
+            font-family: Arial, sans-serif;
+        }
+        main { max-width: 1240px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .header-actions form { margin: 0; }
+        h1 { margin: 0 0 6px; font-size: 28px; }
+        h2 { margin: 0 0 18px; font-size: 21px; }
+        .subheading { margin: 0; color: #53677e; }
+        .card {
+            padding: 24px;
+            margin-bottom: 22px;
+            background: white;
+            border-radius: 14px;
+            border: 1px solid #e3eaf2;
+            box-shadow: 0 5px 17px rgba(20,48,80,.07);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            align-items: end;
+            gap: 14px;
+        }
+        label { display: block; margin-bottom: 7px; font-weight: 600; }
+        input, select {
+            width: 100%;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid #cbd7e6;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+        }
+        button, .link-button {
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 13px;
+            border: 0;
+            border-radius: 7px;
+            background: #087cdb;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color .15s ease, box-shadow .15s ease;
+        }
+        button:hover { background: #0668b8; }
+        .danger:hover { background: #a9232b; }
+        .secondary:hover { background: #40546a; }
+        .link-button { background: #edf4fb; color: #07549a; }
+        .link-button:hover { background: #dceaf8; }
+        button:focus-visible, .link-button:focus-visible,
+        input:focus-visible, select:focus-visible {
+            outline: 3px solid rgba(8,124,219,.28);
+            outline-offset: 2px;
+        }
+        .danger { background: #bd3038; }
+        .secondary { background: #53677e; }
+        .flash-message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            background: #e4f6ed;
+            color: #176444;
+        }
+        .flash-message.error { background: #ffebeb; color: #a32129; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; min-width: 800px; border-collapse: collapse; }
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e3eaf2;
+            text-align: left;
+            vertical-align: top;
+        }
+        th { color: #53677e; font-size: 13px; }
+        .account-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: end;
+            gap: 12px;
+            min-width: 500px;
+        }
+        .account-form label { font-size: 12px; }
+        .status { font-weight: 700; }
+        .status.inactive {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #ffebeb;
+            color: #bd3038;
+        }
+        .status:not(.inactive) {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: #e4f6ed;
+            color: #176444;
+        }
+        .member-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+            margin-top: 12px;
+        }
+        .member-actions form { margin: 0; }
+        .member-actions button { min-width: 124px; }
+        @media (max-width: 800px) {
+            body { padding: 16px; }
+            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .form-grid > button { grid-column: 1 / -1; }
+            header { align-items: flex-start; }
+        }
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-grid > button { grid-column: auto; }
+            header { flex-direction: column; }
+            .header-actions { width: 100%; }
+            .header-actions > a,
+            .header-actions form,
+            .header-actions button { flex: 1; }
+            .header-actions button { width: 100%; }
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <div>
+            <h1>User management</h1>
+            <p class="subheading">Create, edit, activate, deactivate, and delete system members.</p>
+        </div>
+        <div class="header-actions">
+            <a class="link-button" href="{{ dashboard_url }}">Back to dashboard</a>
+            <form method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="secondary" type="submit">Sign out</button>
+            </form>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash-message {{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="card">
+        <h2>Add a member</h2>
+        <form method="post" action="{{ url_for('users') }}" class="form-grid">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+                <label for="new_display_name">Display name</label>
+                <input id="new_display_name" name="display_name" maxlength="80" required>
+            </div>
+            <div>
+                <label for="new_email">Gmail or email</label>
+                <input id="new_email" name="email" type="email" maxlength="254"
+                       autocomplete="email" required>
+            </div>
+            <div>
+                <label for="new_password">Temporary password</label>
+                <input id="new_password" name="password" type="password" minlength="12"
+                       autocomplete="new-password" required>
+            </div>
+            <div>
+                <label for="new_role">Role</label>
+                <select id="new_role" name="role" required>
+                    <option value="traffic_officer">Traffic Officer - Video and violations</option>
+                    <option value="supervisor">Supervisor - Review and reports</option>
+                    <option value="admin">Administrator - Full access</option>
+                </select>
+            </div>
+            <button type="submit">Add account</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Members</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Status</th>
+                        <th>Edit account</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for account in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ account.display_name }}</strong><br>
+                            {{ account.email or account.username }}<br>
+                            {{ role_labels[account.role] }}
+                        </td>
+                        <td>
+                            <span class="status {{ 'inactive' if not account.is_active else '' }}">
+                                {{ 'Active' if account.is_active else 'Inactive' }}
+                            </span>
+                        </td>
+                        <td>
+                            <form id="update-account-{{ account.id }}"
+                                  method="post"
+                                  action="{{ url_for('update_user', user_id=account.id) }}"
+                                  class="account-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div>
+                                    <label for="display-{{ account.id }}">Display name</label>
+                                    <input id="display-{{ account.id }}" name="display_name"
+                                           value="{{ account.display_name }}" maxlength="80" required>
+                                </div>
+                                <div>
+                                    <label for="email-{{ account.id }}">Gmail or email</label>
+                                    <input id="email-{{ account.id }}" name="email" type="email"
+                                           value="{{ account.email or '' }}" maxlength="254"
+                                           autocomplete="email" required>
+                                </div>
+                                <div>
+                                    <label for="role-{{ account.id }}">Role</label>
+                                    <select id="role-{{ account.id }}" name="role" required>
+                                        <option value="traffic_officer" {{ 'selected' if account.role == 'traffic_officer' else '' }}>Traffic Officer - Video and violations</option>
+                                        <option value="supervisor" {{ 'selected' if account.role == 'supervisor' else '' }}>Supervisor - Review and reports</option>
+                                        <option value="admin" {{ 'selected' if account.role == 'admin' else '' }}>Administrator - Full access</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="password-{{ account.id }}">New password</label>
+                                    <input id="password-{{ account.id }}" name="password" type="password"
+                                           minlength="12" autocomplete="new-password"
+                                           placeholder="Leave blank to keep">
+                                </div>
+                            </form>
+                            <div class="member-actions">
+                                <button type="submit" form="update-account-{{ account.id }}">
+                                    Save changes
+                                </button>
+                                <form method="post"
+                                      action="{{ url_for('update_user_status', user_id=account.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="is_active"
+                                           value="{{ 0 if account.is_active else 1 }}">
+                                    <button type="submit"
+                                            class="{{ 'danger' if account.is_active else 'secondary' }}">
+                                        {{ 'Deactivate' if account.is_active else 'Activate' }}
+                                    </button>
+                                </form>
+                                {% if account.id != current_user_id %}
+                                <form method="post"
+                                      action="{{ url_for('delete_user', user_id=account.id) }}"
+                                      onsubmit="return confirm('Delete this member account?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="danger">Delete member</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

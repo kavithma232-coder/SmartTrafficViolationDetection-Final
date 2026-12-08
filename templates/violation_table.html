@@ -1,0 +1,106 @@
+<div class="table-wrapper">
+
+    <table id="{% if request.path == '/' %}recentTable{% else %}allTable{% endif %}">
+
+        <tr>
+            <th>ID</th>
+            <th>Vehicle ID</th>
+            <th>Violation Type</th>
+            <th>Date & Time</th>
+            <th>Evidence</th>
+            <th>Action</th>
+        </tr>
+
+        {% for v in display_records %}
+
+        <tr>
+
+            <td>{{ v[0] }}</td>
+
+            <td>
+                <span class="vehicle-badge">
+                    <i class="fa-solid fa-car"></i>
+                    {{ v[1] }}
+                </span>
+            </td>
+
+            <td>
+
+                {% if v[2] == "Red Light Violation" %}
+
+                    <span class="red-badge">
+                        <i class="fa-solid fa-traffic-light"></i>
+                        {{ v[2] }}
+                    </span>
+
+                {% else %}
+
+                    <span class="lane-badge">
+                        {{ v[2] }}
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+                {{ v[3] }}
+            </td>
+
+            <td>
+
+                {% if v[4] %}
+
+                    <img
+                        class="evidence"
+                        src="{{ url_for('evidence', filename=v[4].replace('images/', '', 1)) }}"
+                        alt="Violation Evidence"
+                    >
+
+                {% else %}
+
+                    No Image
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                {% if v[4] %}
+
+                    <a
+                        href="{{ url_for('evidence', filename=v[4].replace('images/', '', 1)) }}"
+                        target="_blank"
+                    >
+
+                        <button class="view-btn">
+                            <i class="fa-solid fa-eye"></i>
+                            View
+                        </button>
+
+                    </a>
+
+                {% else %}
+
+                    No Evidence
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+            <td colspan="6" class="empty">
+                No violation records found.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</div>

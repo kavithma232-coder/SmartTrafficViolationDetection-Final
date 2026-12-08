@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Video | Smart Traffic Violation Detection</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px;
+            color: #17243a;
+            background: #edf2f8;
+            font-family: Arial, sans-serif;
+        }
+        main { width: min(100%, 980px); margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        h1 { margin: 0 0 7px; font-size: 28px; }
+        h2 { margin: 0 0 16px; font-size: 20px; }
+        p { color: #64748b; line-height: 1.6; }
+        .subheading { margin: 0; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .header-actions form { margin: 0; }
+        .button, button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 9px;
+            color: #fff;
+            background: #087cdb;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .secondary { color: #07549a; background: #e5f0fb; }
+        .card {
+            margin-bottom: 20px;
+            padding: 25px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(20, 48, 80, .07);
+        }
+        .flash-message {
+            margin-bottom: 14px;
+            padding: 12px 15px;
+            border-radius: 9px;
+            color: #176444;
+            background: #e4f6ed;
+        }
+        .flash-message.error { color: #a32129; background: #ffebeb; }
+        .upload-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 14px;
+            margin-top: 20px;
+        }
+        label { display: block; margin-bottom: 8px; font-weight: 700; }
+        input[type="file"] {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px;
+            border: 1px solid #cbd7e6;
+            border-radius: 9px;
+            background: #fbfcfe;
+        }
+        .note {
+            margin: 18px 0 0;
+            padding: 13px 15px;
+            border-left: 3px solid #e4a93a;
+            border-radius: 5px;
+            color: #69501b;
+            background: #fff8e8;
+            font-size: 13px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin: 18px 0;
+        }
+        .stat {
+            padding: 17px;
+            border-radius: 11px;
+            background: #f1f6fc;
+        }
+        .stat strong { display: block; margin-top: 6px; font-size: 25px; }
+        .stat span { color: #64748b; font-size: 13px; }
+        video { width: 100%; max-height: 560px; background: #0b1830; }
+        .result-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .results-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .results-heading h2 { margin: 0; }
+        .result-count {
+            min-width: 34px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            color: #07549a;
+            background: #e5f0fb;
+            font-weight: 700;
+            text-align: center;
+        }
+        .table-wrap { overflow-x: auto; }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .results-table th,
+        .results-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e3eaf2;
+            vertical-align: middle;
+        }
+        .results-table th {
+            color: #53677e;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .evidence-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #07549a;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .evidence-link:hover { text-decoration: underline; }
+        .evidence-thumb {
+            width: 84px;
+            height: 54px;
+            border-radius: 6px;
+            background: #0b1830;
+            object-fit: cover;
+        }
+        .empty-results {
+            margin: 0;
+            padding: 16px;
+            border-radius: 9px;
+            color: #64748b;
+            background: #f5f8fc;
+        }
+        .spinner {
+            display: none;
+            width: 17px;
+            height: 17px;
+            border: 2px solid rgba(255,255,255,.5);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .75s linear infinite;
+        }
+        button:disabled { opacity: .8; cursor: wait; }
+        .is-processing .spinner { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 650px) {
+            body { padding: 16px; }
+            header { align-items: flex-start; flex-direction: column; }
+            .upload-form { grid-template-columns: 1fr; }
+            .upload-form button { width: 100%; }
+            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .header-actions { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>Video processing</h1>
+                <p class="subheading">
+                    Upload traffic footage to review red-light and potential lane violations.
+                </p>
+            </div>
+            <div class="header-actions">
+                <a class="button secondary" href="{{ dashboard_url }}">Back to dashboard</a>
+               
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="card">
+            <h2>Upload a video</h2>
+            <p>
+                The processor tracks cars, motorcycles, buses, and trucks, checks
+                detected traffic-light colors, and records red-light crossings and
+                potential lane-line crossings.
+                Supported formats: MP4, MOV, AVI, MKV, and WEBM. Maximum size: 1 GB;
+                maximum duration: 5 minutes.
+            </p>
+            <form id="uploadForm" class="upload-form" method="post"
+                  action="{{ url_for('video_processing_page') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                    <label for="video">Traffic video</label>
+                    <input id="video" name="video" type="file"
+                           accept=".mp4,.mov,.avi,.mkv,.webm,video/*" required>
+                </div>
+                <button id="processButton" type="submit">
+                    <span class="button-label">Upload and process</span>
+                    <span class="spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+            <p class="note">
+                Lane markings are detected dynamically. Red-light violations require
+                a detected traffic light confirmed as red. Lane crossings are
+                potential events; dashed-line crossings may be permitted and require
+                manual review before any violation is confirmed.
+            </p>
+        </section>
+
+        {% if processed_result %}
+        <section class="card">
+            <h2>Processing complete</h2>
+            <div class="stats">
+                <div class="stat">
+                    <span>Frames analyzed</span>
+                    <strong>{{ processed_result.frames_processed }}</strong>
+                </div>
+                <div class="stat">
+                    <span>Vehicles tracked</span>
+                    <strong>{{ processed_result.vehicles_tracked }}</strong>
+                </div>
+                <div class="stat">
+                    <span>Red-light violations</span>
+                    <strong>{{ processed_result.red_light_violations|length }}</strong>
+                </div>
+                <div class="stat">
+                    <span>Lane violations</span>
+                    <strong>{{ processed_result.lane_violations|length }}</strong>
+                </div>
+            </div>
+            {% if not processed_result.traffic_light_detected %}
+                <p class="note">No traffic light was detected; no red-light violations were recorded.</p>
+            {% endif %}
+            <video controls preload="metadata"
+                   src="{{ url_for('processed_video', filename=processed_result.filename) }}">
+                Your browser does not support video playback.
+            </video>
+            <div class="result-actions">
+                <a class="button" download
+                   href="{{ url_for('processed_video', filename=processed_result.filename) }}">
+                    Download processed video
+                </a>
+                <a class="button secondary" href="{{ dashboard_url }}">Review violations</a>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="results-heading">
+                <h2>Red-light violations</h2>
+                <span class="result-count">
+                    {{ processed_result.red_light_violations|length }}
+                    {% if processed_result.red_light_violations|length == 1 %}violation{% else %}violations{% endif %}
+                </span>
+            </div>
+            {% if processed_result.red_light_violations %}
+                <div class="table-wrap">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Vehicle ID</th>
+                                <th>Violation type</th>
+                                <th>Date and time</th>
+                                <th>Evidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for violation in processed_result.red_light_violations %}
+                            <tr>
+                                <td>{{ violation.vehicle_id }}</td>
+                                <td>{{ violation.violation_type }}</td>
+                                <td>{{ violation.timestamp }}</td>
+                                <td>
+                                    <a class="evidence-link"
+                                       href="{{ url_for('evidence', filename=violation.evidence_filename) }}"
+                                       target="_blank" rel="noopener">
+                                        <img class="evidence-thumb"
+                                             src="{{ url_for('evidence', filename=violation.evidence_filename) }}"
+                                             alt="Evidence for vehicle {{ violation.vehicle_id }}"
+                                             loading="lazy">
+                                        <span>View evidence</span>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-results">No red-light violations were detected in this video.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <div class="results-heading">
+                <h2>Lane violations</h2>
+                <span class="result-count">
+                    {{ processed_result.lane_violations|length }}
+                    {% if processed_result.lane_violations|length == 1 %}violation{% else %}violations{% endif %}
+                </span>
+            </div>
+            {% if processed_result.lane_violations %}
+                <div class="table-wrap">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Vehicle ID</th>
+                                <th>Violation type</th>
+                                <th>Date and time</th>
+                                <th>Evidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for violation in processed_result.lane_violations %}
+                            <tr>
+                                <td>{{ violation.vehicle_id }}</td>
+                                <td>{{ violation.violation_type }}</td>
+                                <td>{{ violation.timestamp }}</td>
+                                <td>
+                                    <a class="evidence-link"
+                                       href="{{ url_for('evidence', filename=violation.evidence_filename) }}"
+                                       target="_blank" rel="noopener">
+                                        <img class="evidence-thumb"
+                                             src="{{ url_for('evidence', filename=violation.evidence_filename) }}"
+                                             alt="Evidence for vehicle {{ violation.vehicle_id }}"
+                                             loading="lazy">
+                                        <span>View evidence</span>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty-results">
+                    No tracked crossings of a reliable lane marking were detected.
+                    Potential events require manual review; dashed-line crossings may
+                    be permitted.
+                </p>
+            {% endif %}
+        </section>
+        {% endif %}
+    </main>
+
+    <script>
+        document.getElementById("uploadForm").addEventListener("submit", () => {
+            const button = document.getElementById("processButton");
+            button.disabled = true;
+            button.classList.add("is-processing");
+            button.querySelector(".button-label").textContent = "Processing video…";
+        });
+    </script>
+</body>
+</html>

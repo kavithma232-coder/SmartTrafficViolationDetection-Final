@@ -1,0 +1,17 @@
+.idea/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+*.sqlite
+*.sqlite3
+database/
+output/
+images/lane_upload_*
+videos/
+*.mp4
+*.avi
+*.log
+images/

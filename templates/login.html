@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1830">
+    <title>Sign in | Smart Traffic Violation Detection</title>
+
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #17243a;
+            background: #edf2f8;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 32px;
+            background:
+                radial-gradient(ellipse at 12% 8%, rgba(84, 150, 233, .12), transparent 34%),
+                radial-gradient(ellipse at 92% 92%, rgba(42, 190, 173, .1), transparent 30%),
+                #edf2f8;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .auth-shell {
+            width: min(100%, 1000px);
+            min-height: 610px;
+            display: grid;
+            grid-template-columns: .92fr 1.08fr;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .8);
+            border-radius: 26px;
+            background: #fff;
+            box-shadow: 0 30px 80px rgba(27, 47, 76, .16), 0 3px 12px rgba(27, 47, 76, .05);
+        }
+
+        .brand-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 42px;
+            color: #fff;
+            background: linear-gradient(145deg, #102749 0%, #0b1830 68%, #102b46 100%);
+        }
+
+        .brand-panel::before,
+        .brand-panel::after {
+            position: absolute;
+            z-index: 0;
+            content: "";
+            border: 1px solid rgba(151, 196, 245, .12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .brand-panel::before {
+            width: 410px;
+            height: 410px;
+            right: -210px;
+            bottom: 36px;
+            box-shadow: 0 0 0 36px rgba(151, 196, 245, .025), 0 0 0 72px rgba(151, 196, 245, .02);
+        }
+
+        .brand-panel::after {
+            width: 220px;
+            height: 220px;
+            right: -110px;
+            bottom: 130px;
+            background: radial-gradient(circle, rgba(47, 139, 227, .13), transparent 70%);
+        }
+
+        .brand-top,
+        .brand-copy,
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .2);
+            border-radius: 14px;
+            color: #a9e9df;
+            background: rgba(255, 255, 255, .08);
+        }
+
+        .brand-name {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 750;
+            letter-spacing: .13em;
+            line-height: 1.5;
+        }
+
+        .brand-copy {
+            max-width: 360px;
+            margin: 50px 0;
+        }
+
+        .eyebrow {
+            margin: 0 0 15px;
+            color: #2585dc;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .brand-copy .eyebrow {
+            color: #9de0d5;
+        }
+
+        .brand-copy h1 {
+            margin: 0;
+            font-size: clamp(34px, 4vw, 46px);
+            font-weight: 680;
+            letter-spacing: -.045em;
+            line-height: 1.12;
+        }
+
+        .brand-copy p:last-child {
+            max-width: 330px;
+            margin: 18px 0 0;
+            color: #b6c6d9;
+            font-size: 15px;
+            line-height: 1.75;
+        }
+
+        .brand-footer {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #b6c6d9;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64d9b2;
+            box-shadow: 0 0 0 4px rgba(100, 217, 178, .12);
+        }
+
+        .login-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 64px clamp(36px, 7vw, 82px);
+        }
+
+        .panel-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 58px;
+        }
+
+        .secure-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #728097;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .1em;
+        }
+
+        .login-heading {
+            margin-bottom: 30px;
+        }
+
+        .login-heading .eyebrow {
+            margin-bottom: 10px;
+        }
+
+        .login-heading h2 {
+            margin: 0;
+            color: #14233a;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -.04em;
+        }
+
+        .login-heading p:last-child {
+            margin: 9px 0 0;
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message {
+            margin: 0 0 20px;
+            padding: 12px 14px;
+            border: 1px solid #f4caca;
+            border-radius: 10px;
+            color: #9f252c;
+            background: #fff3f2;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.success {
+            border-color: #bfe7d2;
+            color: #176444;
+            background: #effaf4;
+        }
+
+        .field {
+            margin-top: 20px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #263650;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 50px;
+            padding: 0 14px;
+            border: 1px solid #d8e0eb;
+            border-radius: 10px;
+            outline: none;
+            color: #17243a;
+            background: #fbfcfe;
+            font: inherit;
+            font-size: 14px;
+            transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .field input::placeholder {
+            color: #a2adbc;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #2585dc;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(37, 133, 220, .12);
+        }
+
+        .submit-button {
+            width: 100%;
+            min-height: 51px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+            border: 0;
+            border-radius: 10px;
+            color: #fff;
+            background: linear-gradient(100deg, #1478d1, #2369c1);
+            box-shadow: 0 8px 18px rgba(32, 111, 196, .2);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 11px 22px rgba(32, 111, 196, .26);
+        }
+
+        .submit-button:focus-visible {
+            outline: 3px solid rgba(37, 133, 220, .3);
+            outline-offset: 3px;
+        }
+
+        .submit-button:disabled {
+            cursor: wait;
+            opacity: .8;
+        }
+
+        .button-spinner,
+        .loading-spinner {
+            width: 17px;
+            height: 17px;
+            border: 2px solid rgba(255, 255, 255, .42);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .75s linear infinite;
+        }
+
+        .button-spinner {
+            display: none;
+        }
+
+        .is-submitting .button-spinner {
+            display: inline-block;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: 24px 0 0;
+            color: #8591a2;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            z-index: 5;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: rgba(9, 22, 42, .48);
+            backdrop-filter: blur(7px);
+        }
+
+        .loading-card {
+            width: min(100%, 330px);
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, .8);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 24px 65px rgba(6, 20, 42, .24);
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto 20px;
+            border: 3px solid #dce9f7;
+            border-top-color: #2585dc;
+        }
+
+        .loading-card .eyebrow {
+            margin-bottom: 8px;
+        }
+
+        .loading-card strong {
+            display: block;
+            color: #17243a;
+            font-size: 17px;
+        }
+
+        .loading-card p:last-child {
+            margin: 8px 0 0;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 18px;
+            }
+
+            .auth-shell {
+                width: min(100%, 520px);
+                min-height: 0;
+                grid-template-columns: 1fr;
+                border-radius: 22px;
+            }
+
+            .brand-panel {
+                min-height: 190px;
+                padding: 24px 28px;
+            }
+
+            .brand-copy {
+                margin: 25px 0 0;
+            }
+
+            .brand-copy h1 {
+                font-size: 27px;
+            }
+
+            .brand-copy p:last-child,
+            .brand-footer {
+                display: none;
+            }
+
+            .login-panel {
+                padding: 34px 28px 38px;
+            }
+
+            .panel-top {
+                display: none;
+            }
+
+            .login-heading h2 {
+                font-size: 29px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="auth-shell">
+        <section class="brand-panel" aria-label="Smart Traffic Violation Detection">
+            <div class="brand-top">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3 19 6.5V12c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6.5L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p class="brand-name">SMART TRAFFIC<br>VIOLATION DETECTION</p>
+            </div>
+
+            <div class="brand-copy">
+                <p class="eyebrow">Traffic intelligence platform</p>
+                <h1>Safer roads.<br>Smarter decisions.</h1>
+                <p>Monitor traffic activity and manage violation records from one secure dashboard.</p>
+            </div>
+
+            <div class="brand-footer">
+                <span class="status-dot" aria-hidden="true"></span>
+                Secure control center
+            </div>
+        </section>
+
+        <section class="login-panel" aria-labelledby="login-title">
+            <div class="panel-top">
+                <span class="secure-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    SECURE ACCESS
+                </span>
+            </div>
+
+            <div class="login-heading">
+                <p class="eyebrow">Control center</p>
+                <h2 id="login-title">Welcome back</h2>
+                <p>Sign in to access your traffic monitoring dashboard.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="message {{ category }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form id="loginForm" method="post" action="{{ url_for('login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="field">
+                    <label for="role">Sign in as</label>
+                    <select id="role" name="role" required>
+                        <option value="" disabled {{ 'selected' if not selected_role else '' }}>
+                            Select your role
+                        </option>
+                        <option value="admin" {{ 'selected' if selected_role == 'admin' else '' }}>
+                            Administrator - Full access
+                        </option>
+                        <option value="traffic_officer" {{ 'selected' if selected_role == 'traffic_officer' else '' }}>
+                            Traffic Officer - Video and violations
+                        </option>
+                        <option value="supervisor" {{ 'selected' if selected_role == 'supervisor' else '' }}>
+                            Supervisor - Review and reports
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="email">Gmail or email address</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="text"
+                        inputmode="email"
+                        autocomplete="username"
+                        placeholder="name@example.com"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button class="submit-button" id="submitButton" type="submit">
+                    <span class="button-label">Sign in to dashboard</span>
+                    <span class="button-spinner" aria-hidden="true"></span>
+                </button>
+            </form>
+
+            <p class="security-note">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3 19 6.5V12c0 4.2-2.8 7.3-7 9-4.2-1.7-7-4.8-7-9V6.5L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Your sign-in is protected. Only authorized users can access this system.
+            </p>
+        </section>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite" hidden>
+        <div class="loading-card">
+            <div class="loading-spinner" aria-hidden="true"></div>
+            <p class="eyebrow">Authenticating</p>
+            <strong>Opening your dashboard</strong>
+            <p>Please wait while we verify your sign-in.</p>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const submitButton = document.getElementById("submitButton");
+        const loadingOverlay = document.getElementById("loadingOverlay");
+
+        loginForm.addEventListener("submit", () => {
+            submitButton.disabled = true;
+            loginForm.classList.add("is-submitting");
+            loadingOverlay.hidden = false;
+        });
+    </script>
+</body>
+</html>

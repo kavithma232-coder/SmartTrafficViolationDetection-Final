@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Administrator | Smart Traffic Violation Detection</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            margin: 0;
+            padding: 24px;
+            color: #17243a;
+            background: linear-gradient(135deg, #edf2f8, #e1edf7);
+            font-family: Arial, sans-serif;
+        }
+        main {
+            width: min(100%, 520px);
+            padding: 38px;
+            border: 1px solid #fff;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(27, 47, 76, .14);
+        }
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #087cdb;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        h1 { margin: 0; font-size: 28px; }
+        .intro {
+            margin: 10px 0 24px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+        .flash-message {
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 9px;
+            color: #176444;
+            background: #e4f6ed;
+            font-size: 14px;
+        }
+        .flash-message.error {
+            color: #a32129;
+            background: #ffebeb;
+        }
+        .field { margin-top: 17px; }
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #cbd7e6;
+            border-radius: 9px;
+            font: inherit;
+        }
+        input:focus {
+            border-color: #087cdb;
+            outline: 3px solid rgba(8, 124, 219, .13);
+        }
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: 0;
+            border-radius: 9px;
+            color: #fff;
+            background: #087cdb;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:hover { background: #0668b8; }
+        .note {
+            margin: 18px 0 0;
+            color: #718096;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        @media (max-width: 480px) {
+            main { padding: 28px 22px; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <p class="eyebrow">First-time setup</p>
+        <h1>Create the administrator account</h1>
+        <p class="intro">
+            This account has full access and can manage all system members.
+            Enter its email and password here; credentials are not stored in source code.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('setup') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="field">
+                <label for="display_name">Administrator name</label>
+                <input id="display_name" name="display_name" maxlength="80"
+                       autocomplete="name" required autofocus>
+            </div>
+
+            <div class="field">
+                <label for="email">Gmail or email address</label>
+                <input id="email" name="email" type="email" maxlength="254"
+                       autocomplete="email" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       minlength="12" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit">Create administrator</button>
+        </form>
+
+        <p class="note">
+            Use a new, strong password. The administrator must sign in after this account is created.
+        </p>
+    </main>
+</body>
+</html>
