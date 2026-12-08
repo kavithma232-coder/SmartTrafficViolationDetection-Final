@@ -1,8 +1,8 @@
-
 import os
 import sqlite3
 import threading
 import uuid
+
 from collections import Counter, deque
 from datetime import datetime
 
@@ -10,12 +10,29 @@ import cv2
 
 cv2.setNumThreads(1)
 
-from lane_detection import LaneMarkingDetector, boundary_side, draw_lane_boundary
+from lane_detection import (
+    LaneMarkingDetector,
+    boundary_side,
+    draw_lane_boundary
+)
+
 from tracker import Tracker
 
+from storage import EvidenceStorage, StorageError
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "yolov8n.pt")
+
+# ==========================================
+# CONFIGURATION
+# ==========================================
+
+BASE_DIR = os.path.dirname(
+    os.path.abspath(__file__)
+)
+
+MODEL_PATH = os.path.join(
+    BASE_DIR,
+    "yolov8n.pt"
+)
 
 STOP_LINE_START = (0.35, 0.46)
 STOP_LINE_END = (0.99, 0.52)
@@ -28,21 +45,35 @@ _MODEL = None
 _MODEL_LOCK = threading.Lock()
 
 
+# ==========================================
+# ERROR HANDLING
+# ==========================================
+
 class VideoProcessingError(Exception):
     """Raised when an uploaded video cannot be processed."""
+    pass
 
+
+# ==========================================
+# LOAD YOLO MODEL
+# ==========================================
 
 def _get_model():
+
     global _MODEL
 
     with _MODEL_LOCK:
+
         if _MODEL is None:
+
             if not os.path.isfile(MODEL_PATH):
+
                 raise VideoProcessingError(
                     "The YOLO model file is missing from the project."
                 )
 
             try:
+
                 import torch
 
                 torch.set_num_threads(1)
@@ -50,14 +81,21 @@ def _get_model():
                 from ultralytics import YOLO
 
             except ImportError as error:
+
                 raise VideoProcessingError(
                     "Video processing dependencies are not installed."
                 ) from error
 
             try:
+
                 _MODEL = YOLO(MODEL_PATH)
 
-            except (OSError, RuntimeError, ValueError) as error:
+            except (
+                OSError,
+                RuntimeError,
+                ValueError
+            ) as error:
+
                 raise VideoProcessingError(
                     "The YOLO model could not be loaded."
                 ) from error
@@ -65,7 +103,12 @@ def _get_model():
     return _MODEL
 
 
+# ==========================================
+# YOLO CLASS IDENTIFICATION
+# ==========================================
+
 def _class_ids(model, required_names):
+
     names = model.names
 
     entries = (
@@ -81,14 +124,20 @@ def _class_ids(model, required_names):
     }
 
 
+# ==========================================
+# TRAFFIC LIGHT COLOUR DETECTION
+# ==========================================
+
 def _detect_light_colour(crop):
 
     if crop is None or crop.size == 0:
+
         return "UNKNOWN"
 
     height, width = crop.shape[:2]
 
     if height < 5 or width < 5:
+
         return "UNKNOWN"
 
     roi = crop[
@@ -97,18 +146,30 @@ def _detect_light_colour(crop):
     ]
 
     if roi.size == 0:
+
         return "UNKNOWN"
 
-    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+    hsv = cv2.cvtColor(
+        roi,
+        cv2.COLOR_BGR2HSV
+    )
 
     hue = hsv[:, :, 0]
+
     saturation = hsv[:, :, 1]
+
     brightness = hsv[:, :, 2]
 
-    valid = (saturation >= 65) & (brightness >= 35)
+    valid = (
+        (saturation >= 65)
+        & (brightness >= 35)
+    )
 
     red_pixels = cv2.countNonZero(
-        (((hue <= 17) | (hue >= 155)) & valid).astype("uint8")
+        (
+            ((hue <= 17) | (hue >= 155))
+            & valid
+        ).astype("uint8")
     )
 
     yellow_pixels = cv2.countNonZero(
@@ -129,9 +190,14 @@ def _detect_light_colour(crop):
         ).astype("uint8")
     )
 
-    total = red_pixels + yellow_pixels + green_pixels
+    total = (
+        red_pixels
+        + yellow_pixels
+        + green_pixels
+    )
 
     if total < 3:
+
         return "UNKNOWN"
 
     if (
@@ -139,6 +205,7 @@ def _detect_light_colour(crop):
         and red_pixels > yellow_pixels * 1.3
         and red_pixels > green_pixels * 1.3
     ):
+
         return "RED"
 
     if (
@@ -146,6 +213,7 @@ def _detect_light_colour(crop):
         and yellow_pixels > red_pixels * 1.3
         and yellow_pixels > green_pixels * 1.3
     ):
+
         return "YELLOW"
 
     if (
@@ -153,18 +221,29 @@ def _detect_light_colour(crop):
         and green_pixels > red_pixels * 1.3
         and green_pixels > yellow_pixels * 1.3
     ):
+
         return "GREEN"
 
     return "UNKNOWN"
 
 
+# ==========================================
+# STOP LINE CALCULATION
+# ==========================================
+
 def _line_side(point, start, end):
 
     return (
-        (end[0] - start[0]) * (point[1] - start[1])
-        - (end[1] - start[1]) * (point[0] - start[0])
+        (end[0] - start[0])
+        * (point[1] - start[1])
+        - (end[1] - start[1])
+        * (point[0] - start[0])
     )
 
+
+# ==========================================
+# MAIN VIDEO PROCESSING FUNCTION
+# ==========================================
 
 def process_uploaded_video(
     source_path,
@@ -175,9 +254,32 @@ def process_uploaded_video(
     batch_id=None,
 ):
 
+    # Configure evidence storage
+
+    try:
+
+        storage = EvidenceStorage()
+
+        if database.use_postgres and not storage.enabled:
+
+            raise StorageError(
+                "Cloud evidence storage is not configured."
+            )
+
+    except StorageError as error:
+
+        raise VideoProcessingError(
+            "Evidence storage configuration failed."
+        ) from error
+
+    use_cloud_storage = database.use_postgres
+
+    # Open uploaded video
+
     capture = cv2.VideoCapture(source_path)
 
     if not capture.isOpened():
+
         capture.release()
 
         raise VideoProcessingError(
@@ -185,28 +287,41 @@ def process_uploaded_video(
         )
 
     writer = None
+
     pending_violations = []
 
     try:
 
-        fps = capture.get(cv2.CAP_PROP_FPS)
+        # Get video properties
+
+        fps = capture.get(
+            cv2.CAP_PROP_FPS
+        )
 
         if fps <= 0 or fps > 120:
+
             fps = 25.0
 
         width = int(
-            capture.get(cv2.CAP_PROP_FRAME_WIDTH)
+            capture.get(
+                cv2.CAP_PROP_FRAME_WIDTH
+            )
         )
 
         height = int(
-            capture.get(cv2.CAP_PROP_FRAME_HEIGHT)
+            capture.get(
+                cv2.CAP_PROP_FRAME_HEIGHT
+            )
         )
 
         reported_frames = int(
-            capture.get(cv2.CAP_PROP_FRAME_COUNT)
+            capture.get(
+                cv2.CAP_PROP_FRAME_COUNT
+            )
         )
 
         if width <= 0 or height <= 0:
+
             raise VideoProcessingError(
                 "The uploaded video has invalid dimensions."
             )
@@ -215,15 +330,23 @@ def process_uploaded_video(
             reported_frames > 0
             and reported_frames / fps > MAX_VIDEO_SECONDS
         ):
+
             raise VideoProcessingError(
                 "Videos must be five minutes or shorter."
             )
+
+        # Load detection model
 
         model = _get_model()
 
         vehicle_ids = _class_ids(
             model,
-            {"car", "motorcycle", "bus", "truck"}
+            {
+                "car",
+                "motorcycle",
+                "bus",
+                "truck"
+            }
         )
 
         light_ids = _class_ids(
@@ -232,9 +355,12 @@ def process_uploaded_video(
         )
 
         if not vehicle_ids:
+
             raise VideoProcessingError(
                 "The YOLO model does not include vehicle classes."
             )
+
+        # Create required folders
 
         os.makedirs(
             os.path.dirname(output_path),
@@ -252,6 +378,7 @@ def process_uploaded_video(
         )
 
         # Reduced processing FPS for Render free hosting
+
         sampling_interval = max(
             1,
             round(fps / 4)
@@ -270,29 +397,40 @@ def process_uploaded_video(
         )
 
         if not writer.isOpened():
+
             raise VideoProcessingError(
                 "The processed video could not be created."
             )
 
+        # Initialize tracking and lane detection
+
         tracker = Tracker()
+
         lane_detector = LaneMarkingDetector()
 
         tracked_objects = []
 
         previous_sides = {}
+
         previous_lane_sides = {}
+
         last_lane_event_frames = {}
 
         reported_vehicle_ids = set()
+
         all_vehicle_ids = set()
 
         light_history = deque(maxlen=5)
 
         light_status = "UNKNOWN"
+
         traffic_light_found = False
 
         frame_number = 0
+
         processed_frames = 0
+
+        # Configure stop line
 
         stop_line = (
             (
@@ -307,7 +445,9 @@ def process_uploaded_video(
 
         lane_event_cooldown = max(
             1,
-            round(fps * LANE_EVENT_COOLDOWN_SECONDS)
+            round(
+                fps * LANE_EVENT_COOLDOWN_SECONDS
+            )
         )
 
         lane_boundary_max_gap = max(
@@ -315,22 +455,31 @@ def process_uploaded_video(
             round(fps * 0.5)
         )
 
+        # ==========================================
+        # PROCESS VIDEO FRAMES
+        # ==========================================
+
         while True:
 
             success, frame = capture.read()
 
             if not success:
+
                 break
 
             frame_number += 1
 
             if frame_number > MAX_VIDEO_SECONDS * fps:
+
                 raise VideoProcessingError(
                     "Videos must be five minutes or shorter."
                 )
 
             if (frame_number - 1) % sampling_interval:
+
                 continue
+
+            # YOLO object detection
 
             try:
 
@@ -359,11 +508,13 @@ def process_uploaded_video(
                 ) from error
 
             vehicle_boxes = []
+
             traffic_lights = []
 
             for result in results:
 
                 if result.boxes is None:
+
                     continue
 
                 for box in result.boxes:
@@ -375,13 +526,28 @@ def process_uploaded_video(
                         box.xyxy[0]
                     )
 
-                    x1 = max(0, min(x1, width - 1))
-                    x2 = max(0, min(x2, width))
+                    x1 = max(
+                        0,
+                        min(x1, width - 1)
+                    )
 
-                    y1 = max(0, min(y1, height - 1))
-                    y2 = max(0, min(y2, height))
+                    x2 = max(
+                        0,
+                        min(x2, width)
+                    )
+
+                    y1 = max(
+                        0,
+                        min(y1, height - 1)
+                    )
+
+                    y2 = max(
+                        0,
+                        min(y2, height)
+                    )
 
                     if x2 <= x1 or y2 <= y1:
+
                         continue
 
                     if class_id in vehicle_ids:
@@ -407,6 +573,8 @@ def process_uploaded_video(
                             )
                         )
 
+            # Update vehicle tracker
+
             tracked_objects = tracker.update(
                 vehicle_boxes
             )
@@ -417,9 +585,14 @@ def process_uploaded_video(
             )
 
             for _, _, _, _, vehicle_id in tracked_objects:
-                all_vehicle_ids.add(vehicle_id)
 
-            # Traffic light colour detection
+                all_vehicle_ids.add(
+                    vehicle_id
+                )
+
+            # ==========================================
+            # TRAFFIC LIGHT DETECTION
+            # ==========================================
 
             light_status = "UNKNOWN"
 
@@ -441,7 +614,9 @@ def process_uploaded_video(
                     ]
                 )
 
-                light_history.append(current_colour)
+                light_history.append(
+                    current_colour
+                )
 
                 if len(light_history) >= 4:
 
@@ -449,16 +624,26 @@ def process_uploaded_video(
                         light_history
                     ).most_common(1)[0]
 
-                    if count >= 3 and colour == current_colour:
+                    if (
+                        count >= 3
+                        and colour == current_colour
+                    ):
+
                         light_status = colour
 
             else:
+
                 light_history.clear()
 
             frame_violations = []
+
             current_lane_sides = {}
 
             start, end = stop_line
+
+            # ==========================================
+            # VIOLATION DETECTION
+            # ==========================================
 
             for (
                 x,
@@ -513,7 +698,9 @@ def process_uploaded_video(
 
                 previous_sides[vehicle_id] = side
 
-                # Lane violation detection
+                # ==========================================
+                # LANE VIOLATION DETECTION
+                # ==========================================
 
                 lane_point = (
                     int(x + box_width / 2),
@@ -529,6 +716,7 @@ def process_uploaded_video(
                 for boundary in lane_boundaries:
 
                     if boundary.confidence < 0.55:
+
                         continue
 
                     lane_side = boundary_side(
@@ -537,6 +725,7 @@ def process_uploaded_video(
                     )
 
                     if lane_side is None:
+
                         continue
 
                     boundary_key = (
@@ -603,7 +792,9 @@ def process_uploaded_video(
                 <= lane_boundary_max_gap
             }
 
-            # Draw stop line
+            # ==========================================
+            # DRAW STOP LINE
+            # ==========================================
 
             if traffic_light_found:
 
@@ -640,7 +831,9 @@ def process_uploaded_video(
                 cv2.LINE_AA,
             )
 
-            # Draw detected vehicles
+            # ==========================================
+            # DRAW DETECTED VEHICLES
+            # ==========================================
 
             for (
                 x,
@@ -672,7 +865,9 @@ def process_uploaded_video(
                     cv2.LINE_AA,
                 )
 
-            # Display detected violations
+            # ==========================================
+            # DISPLAY DETECTED VIOLATIONS
+            # ==========================================
 
             for index, violation in enumerate(
                 frame_violations
@@ -694,7 +889,9 @@ def process_uploaded_video(
                     cv2.LINE_AA,
                 )
 
-            # Save violation evidence
+            # ==========================================
+            # GENERATE EVIDENCE IMAGES
+            # ==========================================
 
             for violation in frame_violations:
 
@@ -749,35 +946,62 @@ def process_uploaded_video(
         capture.release()
 
         if writer is not None:
+
             writer.release()
 
-    # Save evidence and database records
+    # ==========================================
+    # SAVE EVIDENCE AND DATABASE RECORDS
+    # ==========================================
 
     final_evidence_paths = []
+
     database_rows = []
 
     try:
 
         for violation in pending_violations:
 
+            filename = violation["filename"]
+
             final_path = os.path.join(
                 image_folder,
-                violation["filename"]
+                filename
             )
 
-            os.replace(
-                violation["stage_path"],
-                final_path
-            )
+            # ==========================================
+            # CLOUD STORAGE MODE - RENDER
+            # ==========================================
 
-            final_evidence_paths.append(
-                final_path
-            )
+            if use_cloud_storage:
 
-            relative_path = os.path.relpath(
-                final_path,
-                os.getcwd()
-            ).replace("\\", "/")
+                storage.upload_image(
+                    violation["stage_path"],
+                    filename
+                )
+
+                relative_path = f"images/{filename}"
+
+            # ==========================================
+            # LOCAL STORAGE MODE - PYCHARM
+            # ==========================================
+
+            else:
+
+                os.replace(
+                    violation["stage_path"],
+                    final_path
+                )
+
+                final_evidence_paths.append(
+                    final_path
+                )
+
+                relative_path = os.path.relpath(
+                    final_path,
+                    os.getcwd()
+                ).replace("\\", "/")
+
+            # Prepare database record
 
             database_rows.append(
                 (
@@ -788,19 +1012,35 @@ def process_uploaded_video(
                 )
             )
 
+        # Save all violation records
+
         database.add_violations(
             database_rows,
             batch_id
         )
 
-    except (OSError, sqlite3.Error):
+    except StorageError as error:
+
+        raise VideoProcessingError(
+            "Could not save evidence to cloud storage."
+        ) from error
+
+    except Exception:
+
+        # Remove only newly created local files
+        # if the database operation fails.
 
         for path in final_evidence_paths:
 
             if os.path.exists(path):
+
                 os.remove(path)
 
         raise
+
+    # ==========================================
+    # CALCULATE FINAL STATISTICS
+    # ==========================================
 
     red_light_violations = sum(
         row[1] == "Red Light Violation"
@@ -815,8 +1055,13 @@ def process_uploaded_video(
         for row in database_rows
     )
 
+    # ==========================================
+    # RETURN PROCESSING RESULTS
+    # ==========================================
+
     return {
-        "frames_processed": processed_frames,
+        "frames_processed":
+            processed_frames,
 
         "vehicles_tracked":
             len(all_vehicle_ids),

@@ -2,123 +2,340 @@ import sqlite3
 import os
 
 from datetime import datetime
+from contextlib import contextmanager
 
 
 class Database:
 
+    # ==========================================
+    # DATABASE CONFIGURATION
+    # ==========================================
+
     def __init__(self):
 
-        os.makedirs("database", exist_ok=True)
+        self.database_url = os.getenv("DATABASE_URL")
 
-        self.connection = sqlite3.connect(
-            "database/violations.db",
-            check_same_thread=False
+        self.use_postgres = bool(self.database_url)
+
+        self.placeholder = (
+            "%s" if self.use_postgres else "?"
         )
+
+        if not self.use_postgres:
+
+            os.makedirs(
+                "database",
+                exist_ok=True
+            )
 
         self.create_table()
 
+    # ==========================================
+    # DATABASE CONNECTION
+    # ==========================================
+
+    @contextmanager
+    def connect(self):
+
+        if self.use_postgres:
+
+            import psycopg
+
+            connection = psycopg.connect(
+                self.database_url,
+                sslmode="require",
+                connect_timeout=10
+            )
+
+        else:
+
+            connection = sqlite3.connect(
+                "database/violations.db",
+                timeout=30
+            )
+
+        try:
+
+            yield connection
+
+            connection.commit()
+
+        except Exception:
+
+            connection.rollback()
+
+            raise
+
+        finally:
+
+            connection.close()
+
+    # ==========================================
+    # CREATE DATABASE TABLE
+    # ==========================================
 
     def create_table(self):
 
-        cursor = self.connection.cursor()
+        with self.connect() as connection:
 
-        cursor.execute("""
-        CREATE TABLE IF NOT EXISTS violations (
+            cursor = connection.cursor()
 
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            # PostgreSQL database - Render
 
-            vehicle_id INTEGER,
+            if self.use_postgres:
 
-            violation_type TEXT,
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS violations (
+                        id SERIAL PRIMARY KEY,
+                        vehicle_id INTEGER,
+                        violation_type TEXT,
+                        timestamp TEXT,
+                        image_path TEXT,
+                        processing_batch_id TEXT
+                    )
+                """)
 
-            timestamp TEXT,
+                cursor.execute("""
+                    ALTER TABLE violations
+                    ADD COLUMN IF NOT EXISTS
+                    processing_batch_id TEXT
+                """)
 
-            image_path TEXT,
+                cursor.execute("""
+                    ALTER TABLE violations
+                    ENABLE ROW LEVEL SECURITY
+                """)
 
-            processing_batch_id TEXT
+            # SQLite database - Local PyCharm
 
-        )
-        """)
+            else:
 
-        cursor.execute("PRAGMA table_info(violations)")
-        columns = {row[1] for row in cursor.fetchall()}
-        if "processing_batch_id" not in columns:
-            cursor.execute(
-                "ALTER TABLE violations ADD COLUMN processing_batch_id TEXT"
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS violations (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        vehicle_id INTEGER,
+                        violation_type TEXT,
+                        timestamp TEXT,
+                        image_path TEXT,
+                        processing_batch_id TEXT
+                    )
+                """)
+
+                cursor.execute(
+                    "PRAGMA table_info(violations)"
+                )
+
+                columns = {
+                    row[1]
+                    for row in cursor.fetchall()
+                }
+
+                if "processing_batch_id" not in columns:
+
+                    cursor.execute("""
+                        ALTER TABLE violations
+                        ADD COLUMN processing_batch_id TEXT
+                    """)
+
+    # ==========================================
+    # NORMALIZE VEHICLE ID
+    # ==========================================
+
+    @staticmethod
+    def normalize_vehicle_id(vehicle_id):
+
+        if vehicle_id is None:
+
+            return None
+
+        # Convert binary vehicle IDs into integers
+
+        if isinstance(
+            vehicle_id,
+            (bytes, bytearray, memoryview)
+        ):
+
+            raw = bytes(vehicle_id)
+
+            if len(raw) not in (1, 2, 4, 8):
+
+                raise ValueError(
+                    "Unexpected vehicle ID format."
+                )
+
+            vehicle_id = int.from_bytes(
+                raw,
+                byteorder="little",
+                signed=True
             )
 
-        self.connection.commit()
+        # Convert NumPy integers into Python integers
 
+        vehicle_id = int(vehicle_id)
 
-    def add_violation(self, vehicle_id, violation_type, image_path):
+        # Validate PostgreSQL integer range
 
-        cursor = self.connection.cursor()
+        if not -2147483648 <= vehicle_id <= 2147483647:
+
+            raise ValueError(
+                "Vehicle ID exceeds integer range."
+            )
+
+        return vehicle_id
+
+    # ==========================================
+    # ADD SINGLE VIOLATION
+    # ==========================================
+
+    def add_violation(
+        self,
+        vehicle_id,
+        violation_type,
+        image_path
+    ):
+
+        vehicle_id = self.normalize_vehicle_id(
+            vehicle_id
+        )
 
         timestamp = datetime.now().strftime(
             "%Y-%m-%d %H:%M:%S"
         )
 
-        cursor.execute("""
+        p = self.placeholder
 
-        INSERT INTO violations
-        (vehicle_id, violation_type, timestamp, image_path)
+        with self.connect() as connection:
 
-        VALUES (?, ?, ?, ?)
+            cursor = connection.cursor()
 
-        """, (
-
-            vehicle_id,
-            violation_type,
-            timestamp,
-            image_path
-
-        ))
-
-        self.connection.commit()
-
-    def add_violations(self, violations, batch_id=None):
-
-        with self.connection:
-
-            self.connection.executemany(
-                """
-                INSERT INTO violations
+            cursor.execute(
+                f"""
+                INSERT INTO violations (
+                    vehicle_id,
+                    violation_type,
+                    timestamp,
+                    image_path
+                )
+                VALUES ({p}, {p}, {p}, {p})
+                """,
                 (
+                    vehicle_id,
+                    violation_type,
+                    timestamp,
+                    image_path
+                )
+            )
+
+    # ==========================================
+    # ADD MULTIPLE VIOLATIONS
+    # ==========================================
+
+    def add_violations(
+        self,
+        violations,
+        batch_id=None
+    ):
+
+        p = self.placeholder
+
+        normalized_violations = []
+
+        for violation in violations:
+
+            (
+                vehicle_id,
+                violation_type,
+                timestamp,
+                image_path
+            ) = violation
+
+            vehicle_id = self.normalize_vehicle_id(
+                vehicle_id
+            )
+
+            normalized_violations.append(
+                (
+                    vehicle_id,
+                    violation_type,
+                    timestamp,
+                    image_path,
+                    batch_id
+                )
+            )
+
+        if not normalized_violations:
+
+            return
+
+        with self.connect() as connection:
+
+            cursor = connection.cursor()
+
+            cursor.executemany(
+                f"""
+                INSERT INTO violations (
                     vehicle_id,
                     violation_type,
                     timestamp,
                     image_path,
                     processing_batch_id
                 )
-                VALUES (?, ?, ?, ?, ?)
+                VALUES ({p}, {p}, {p}, {p}, {p})
                 """,
-                [(*violation, batch_id) for violation in violations],
+                normalized_violations
             )
 
+    # ==========================================
+    # GET ALL VIOLATIONS
+    # ==========================================
 
     def get_violations(self):
 
-        cursor = self.connection.cursor()
+        with self.connect() as connection:
 
-        cursor.execute(
-            "SELECT * FROM violations ORDER BY id DESC"
-        )
+            cursor = connection.cursor()
 
-        return cursor.fetchall()
+            cursor.execute("""
+                SELECT
+                    id,
+                    vehicle_id,
+                    violation_type,
+                    timestamp,
+                    image_path,
+                    processing_batch_id
+                FROM violations
+                ORDER BY id DESC
+            """)
 
+            return cursor.fetchall()
 
-    def get_violations_for_batch(self, batch_id):
+    # ==========================================
+    # GET VIOLATIONS FOR SPECIFIC VIDEO BATCH
+    # ==========================================
 
-        cursor = self.connection.cursor()
+    def get_violations_for_batch(
+        self,
+        batch_id
+    ):
 
-        cursor.execute(
-            """
-            SELECT vehicle_id, violation_type, timestamp, image_path
-            FROM violations
-            WHERE processing_batch_id = ?
-            ORDER BY id
-            """,
-            (batch_id,),
-        )
+        p = self.placeholder
 
-        return cursor.fetchall()
+        with self.connect() as connection:
+
+            cursor = connection.cursor()
+
+            cursor.execute(
+                f"""
+                SELECT
+                    vehicle_id,
+                    violation_type,
+                    timestamp,
+                    image_path
+                FROM violations
+                WHERE processing_batch_id = {p}
+                ORDER BY id
+                """,
+                (batch_id,)
+            )
+
+            return cursor.fetchall()
