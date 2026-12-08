@@ -64,6 +64,29 @@ app.config.update(
 
 
 # ==========================================
+# VIDEO PROCESSING ENVIRONMENT CONFIGURATION
+# ==========================================
+
+IS_RENDER = (
+    os.environ.get("RENDER", "").lower() == "true"
+    or bool(os.environ.get("RENDER_SERVICE_ID"))
+)
+
+VIDEO_PROCESSING_ENABLED = os.getenv(
+    "VIDEO_PROCESSING_ENABLED", "true"
+).strip().lower() in ("true", "1", "yes", "on")
+
+VIDEO_PROCESSING_NOTICE = (
+    "Online video processing is temporarily disabled "
+    "because the free cloud hosting environment has "
+    "limited memory resources. Full AI video processing "
+    "is available in the local prototype environment. "
+    "Existing violation records, evidence images, "
+    "reports and dashboard functionality remain available."
+)
+
+
+# ==========================================
 # DATABASE AND STORAGE CONFIGURATION
 # ==========================================
 
@@ -151,6 +174,19 @@ def establish_login_session(user_id):
 def validate_csrf_token() -> None:
 
     if request.method == "POST":
+
+        # Prevent online video uploads before reading
+        # the uploaded file or loading the AI model.
+
+        if (
+            request.endpoint == "video_processing_page"
+            and not VIDEO_PROCESSING_ENABLED
+        ):
+
+            return redirect(
+                url_for("video_processing_page"),
+                code=303
+            )
 
         supplied_token = request.form.get(
             "csrf_token", ""
@@ -943,6 +979,51 @@ def delete_user(user_id: int):
 @roles_required("admin", "traffic_officer")
 def video_processing_page():
 
+    # ==========================================
+    # RENDER CLOUD HOSTING PROTECTION
+    # ==========================================
+
+    if not VIDEO_PROCESSING_ENABLED:
+
+        auto_refresh_token = secrets.token_urlsafe(32)
+
+        session["dashboard_auto_refresh_token"] = (
+            auto_refresh_token
+        )
+
+        if request.method == "POST":
+
+            return redirect(
+                url_for("video_processing_page"),
+                code=303
+            )
+
+        flash(
+            VIDEO_PROCESSING_NOTICE,
+            "error"
+        )
+
+        return render_template(
+
+            "video_processing.html",
+
+            dashboard_url=url_for(
+                "dashboard",
+                auto_refresh=auto_refresh_token
+            ),
+
+            processed_result=None,
+
+            video_processing_enabled=False,
+
+            video_processing_notice=VIDEO_PROCESSING_NOTICE,
+
+        )
+
+    # ==========================================
+    # LOCAL VIDEO PROCESSING - PYCHARM
+    # ==========================================
+
     if request.method == "GET":
 
         auto_refresh_token = secrets.token_urlsafe(32)
@@ -1034,6 +1115,10 @@ def video_processing_page():
 
             processed_result=processed_result,
 
+            video_processing_enabled=True,
+
+            video_processing_notice="",
+
         )
 
     # ==========================================
@@ -1068,6 +1153,9 @@ def video_processing_page():
         return redirect(
             url_for("video_processing_page")
         )
+
+    # Load AI dependencies only when local
+    # video processing is requested.
 
     import cv2
 
