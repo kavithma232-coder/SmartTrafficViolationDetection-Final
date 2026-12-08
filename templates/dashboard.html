@@ -1,661 +1,688 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Smart Traffic Violation Detection System</title>
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<style>
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5fb;
-    color: #102b4e;
-}
-
-.layout {
-    display: flex;
-    min-height: 100vh;
-}
-
-/* SIDEBAR */
-
-.sidebar {
-    width: 290px;
-    min-height: 100vh;
-    background: linear-gradient(180deg, #061a34, #123e69);
-    color: white;
-    padding: 24px 16px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.brand {
-    text-align: center;
-    padding: 12px 5px 27px;
-    border-bottom: 1px solid #36516e;
-}
-
-.brand i {
-    font-size: 48px;
-    color: #36a5ff;
-    margin-bottom: 16px;
-}
-
-.brand h2 {
-    font-size: 21px;
-    line-height: 1.35;
-}
-
-.menu {
-    margin-top: 28px;
-}
-
-.menu a {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    color: #e4effb;
-    text-decoration: none;
-    padding: 17px 18px;
-    margin-bottom: 8px;
-    border-radius: 11px;
-    font-size: 17px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.menu a i {
-    width: 24px;
-    text-align: center;
-    font-size: 19px;
-}
-
-.menu a:hover,
-.menu a.active {
-    background: #087cdb;
-    color: white;
-}
-
-.sidebar-bottom {
-    margin-top: auto;
-    padding-top: 24px;
-    text-align: center;
-}
-
-.sidebar-bottom img {
-    width: 100%;
-    height: 205px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.sidebar-bottom p {
-    margin-top: 12px;
-    color: #d3e4f6;
-    font-size: 14px;
-}
-
-/* MAIN CONTENT */
-
-.main {
-    flex: 1;
-    min-width: 0;
-}
-
-.topbar {
-    background: linear-gradient(110deg, #082747, #07518b);
-    color: white;
-    padding: 25px 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-}
-
-.topbar h1 {
-    font-size: 29px;
-    margin-bottom: 8px;
-}
-
-.topbar p {
-    color: #c9dced;
-    font-size: 17px;
-}
-
-.date {
-    white-space: nowrap;
-    font-size: 16px;
-}
-
-.topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-}
-
-.role-chip {
-    padding: 7px 10px;
-    border: 1px solid rgba(255, 255, 255, .24);
-    border-radius: 999px;
-    color: #e6f4ff;
-    background: rgba(255, 255, 255, .1);
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.logout-form {
-    margin: 0;
-}
-
-.logout-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 10px 14px;
-    border: 1px solid rgba(255, 255, 255, .32);
-    border-radius: 9px;
-    color: white;
-    background: rgba(255, 255, 255, .1);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .2s ease, border-color .2s ease;
-}
-
-.logout-button:hover {
-    border-color: rgba(255, 255, 255, .55);
-    background: rgba(255, 255, 255, .2);
-}
-
-.logout-button:focus-visible {
-    outline: 3px solid rgba(255, 255, 255, .55);
-    outline-offset: 3px;
-}
-
-.content {
-    padding: 25px 28px;
-}
-
-.page-section {
-    display: none;
-}
-
-.page-section.active {
-    display: block;
-}
-
-/* SUMMARY CARDS */
-
-.summary {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-    margin-bottom: 25px;
-}
-
-.card {
-    padding: 22px 20px;
-    border-radius: 17px;
-    display: flex;
-    align-items: center;
-    gap: 17px;
-    box-shadow: 0 5px 15px rgba(20,48,80,.07);
-    min-width: 0;
-}
-
-.card-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 29px;
-    flex-shrink: 0;
-}
-
-.card h3 {
-    font-size: 16px;
-    margin-bottom: 10px;
-}
-
-.card h2 {
-    font-size: 34px;
-}
-
-.blue {
-    background: #e0efff;
-    color: #07549a;
-}
-
-.blue .card-icon {
-    background: #c4e3ff;
-}
-
-.red {
-    background: #ffe5e8;
-    color: #bd2028;
-}
-
-.red .card-icon {
-    background: #ffcbd1;
-}
-
-.yellow {
-    background: #fff2d2;
-    color: #956000;
-}
-
-.yellow .card-icon {
-    background: #ffe5a5;
-}
-
-.green {
-    background: #d8f8ee;
-    color: #087b60;
-}
-
-.green .card-icon {
-    background: #b4f0dd;
-}
-
-/* CHARTS */
-
-.charts-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.2fr;
-    gap: 22px;
-    margin-bottom: 25px;
-}
-
-.panel {
-    background: white;
-    border-radius: 17px;
-    padding: 24px;
-    box-shadow: 0 5px 17px rgba(20,48,80,.07);
-    margin-bottom: 24px;
-    min-width: 0;
-}
-
-.panel h2 {
-    font-size: 23px;
-    margin-bottom: 22px;
-}
-
-.panel h2 i {
-    margin-right: 8px;
-}
-
-.chart-wrap {
-    height: 245px;
-    position: relative;
-}
-
-.doughnut-layout {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 18px;
-    min-height: 240px;
-}
-
-.doughnut-wrap {
-    width: 190px;
-    height: 190px;
-    position: relative;
-    flex-shrink: 0;
-}
-
-.chart-legend {
-    display: grid;
-    gap: 18px;
-    font-size: 15px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.dot {
-    width: 13px;
-    height: 13px;
-    border-radius: 4px;
-    display: inline-block;
-}
-
-/* TABLE */
-
-.records-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 22px;
-}
-
-.records-header h2 {
-    font-size: 25px;
-    margin: 0;
-}
-
-.controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.controls input,
-.controls select {
-    padding: 12px 14px;
-    border: 1px solid #cbd7e6;
-    border-radius: 9px;
-    font-size: 14px;
-    background: white;
-    outline: none;
-}
-
-.controls input:focus,
-.controls select:focus {
-    border-color: #0879d8;
-}
-
-button {
-    font-family: inherit;
-}
-
-.refresh-btn,
-.primary-btn {
-    background: #0879d8;
-    color: white;
-    border: 0;
-    padding: 12px 16px;
-    border-radius: 9px;
-    cursor: pointer;
-}
-
-.refresh-btn:hover,
-.primary-btn:hover,
-.view-btn:hover {
-    background: #07549a;
-}
-
-.table-container {
-    width: 100%;
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    min-width: 850px;
-    border-collapse: collapse;
-}
-
-th {
-    background: #103653;
-    color: white;
-    padding: 17px 12px;
-    font-size: 14px;
-    text-align: center;
-}
-
-td {
-    padding: 13px 12px;
-    text-align: center;
-    border-bottom: 1px solid #e1e8f0;
-    font-size: 14px;
-}
-
-tbody tr:hover {
-    background: #f2f7fc;
-}
-
-.vehicle-badge {
-    background: #e1efff;
-    color: #07549a;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    display: inline-block;
-}
-
-.violation-badge {
-    background: #ffe5e7;
-    color: #bd2028;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    display: inline-block;
-}
-
-.lane-badge {
-    background: #fff0d0;
-    color: #946000;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    display: inline-block;
-}
-
-.evidence-img {
-    width: 115px;
-    height: 70px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-}
-
-.view-btn {
-    display: inline-block;
-    background: #0879d8;
-    color: white;
-    text-decoration: none;
-    padding: 9px 15px;
-    border-radius: 7px;
-}
-
-.table-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    padding-top: 18px;
-    color: #53657b;
-    font-size: 14px;
-}
-
-.pagination {
-    display: flex;
-    gap: 5px;
-}
-
-.pagination button {
-    padding: 9px 13px;
-    border: 1px solid #d4deea;
-    background: white;
-    border-radius: 7px;
-    cursor: pointer;
-}
-
-.pagination button.active {
-    background: #0879d8;
-    color: white;
-    border-color: #0879d8;
-}
-
-.pagination button:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
-/* OTHER PAGES */
-
-.page-title {
-    font-size: 25px;
-    margin-bottom: 22px;
-}
-
-.report-row {
-    margin-bottom: 25px;
-}
-
-.report-label {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 9px;
-    font-weight: bold;
-}
-
-.progress {
-    width: 100%;
-    height: 18px;
-    background: #e8edf4;
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-.progress-bar {
-    height: 100%;
-    border-radius: 20px;
-}
-
-.red-progress {
-    background: #e3424f;
-}
-
-.yellow-progress {
-    background: #e9ad36;
-}
-
-.note {
-    color: #718096;
-    font-size: 13px;
-    margin-top: 18px;
-}
-
-.setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding: 18px 0;
-    border-bottom: 1px solid #e1e8f0;
-}
-
-.setting-row p {
-    color: #718096;
-    margin-top: 5px;
-    font-size: 14px;
-}
-
-.setting-row select {
-    padding: 10px;
-    border: 1px solid #cbd7e6;
-    border-radius: 8px;
-}
-
-.empty {
-    padding: 35px;
-    color: #718096;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:1200px) {
-
-    .summary {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .charts-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media(max-width:750px) {
-
-    .layout {
-        flex-direction: column;
-    }
-
-    .sidebar {
-        width: 100%;
-        min-height: auto;
-    }
-
-    .menu {
-        display: flex;
-        flex-wrap: wrap;
-        margin-top: 15px;
-    }
-
-    .menu a {
-        padding: 11px;
-        margin: 3px;
-    }
-
-    .sidebar-bottom {
-        display: none;
-    }
-
-    .topbar {
-        padding: 20px;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .topbar-actions {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .topbar h1 {
-        font-size: 22px;
-    }
-
-    .content {
-        padding: 15px;
-    }
-}
-
-@media(max-width:500px) {
-
-    .summary {
-        grid-template-columns: 1fr;
-    }
-
-    .doughnut-layout {
-        flex-direction: column;
-    }
-
-    .setting-row {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Traffic Violation Detection System</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5fb;
+            color: #102b4e;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 290px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #061a34, #123e69);
+            color: white;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            text-align: center;
+            padding: 12px 5px 27px;
+            border-bottom: 1px solid #36516e;
+        }
+
+        .brand i {
+            font-size: 48px;
+            color: #36a5ff;
+            margin-bottom: 16px;
+        }
+
+        .brand h2 {
+            font-size: 21px;
+            line-height: 1.35;
+        }
+
+        .menu {
+            margin-top: 28px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #e4effb;
+            text-decoration: none;
+            padding: 17px 18px;
+            margin-bottom: 8px;
+            border-radius: 11px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .menu a i {
+            width: 24px;
+            text-align: center;
+            font-size: 19px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #087cdb;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 24px;
+            text-align: center;
+        }
+
+        .sidebar-bottom img {
+            width: 100%;
+            height: 205px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .sidebar-bottom p {
+            margin-top: 12px;
+            color: #d3e4f6;
+            font-size: 14px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: linear-gradient(110deg, #082747, #07518b);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar h1 {
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .topbar p {
+            color: #c9dced;
+            font-size: 17px;
+        }
+
+        .date {
+            white-space: nowrap;
+            font-size: 16px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .role-chip {
+            padding: 7px 10px;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 999px;
+            color: #e6f4ff;
+            background: rgba(255, 255, 255, .1);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 255, 255, .32);
+            border-radius: 9px;
+            color: white;
+            background: rgba(255, 255, 255, .1);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease, border-color .2s ease;
+        }
+
+        .logout-button:hover {
+            border-color: rgba(255, 255, 255, .55);
+            background: rgba(255, 255, 255, .2);
+        }
+
+        .logout-button:focus-visible {
+            outline: 3px solid rgba(255, 255, 255, .55);
+            outline-offset: 3px;
+        }
+
+        .content {
+            padding: 25px 28px;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            padding: 22px 20px;
+            border-radius: 17px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            box-shadow: 0 5px 15px rgba(20,48,80,.07);
+            min-width: 0;
+        }
+
+        .card-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            flex-shrink: 0;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .card h2 {
+            font-size: 34px;
+        }
+
+        .blue {
+            background: #e0efff;
+            color: #07549a;
+        }
+
+        .blue .card-icon {
+            background: #c4e3ff;
+        }
+
+        .red {
+            background: #ffe5e8;
+            color: #bd2028;
+        }
+
+        .red .card-icon {
+            background: #ffcbd1;
+        }
+
+        .yellow {
+            background: #fff2d2;
+            color: #956000;
+        }
+
+        .yellow .card-icon {
+            background: #ffe5a5;
+        }
+
+        .green {
+            background: #d8f8ee;
+            color: #087b60;
+        }
+
+        .green .card-icon {
+            background: #b4f0dd;
+        }
+
+        /* CHARTS */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 22px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 17px;
+            padding: 24px;
+            box-shadow: 0 5px 17px rgba(20,48,80,.07);
+            margin-bottom: 24px;
+            min-width: 0;
+        }
+
+        .panel h2 {
+            font-size: 23px;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 i {
+            margin-right: 8px;
+        }
+
+        .chart-wrap {
+            height: 245px;
+            position: relative;
+        }
+
+        .doughnut-layout {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 18px;
+            min-height: 240px;
+        }
+
+        .doughnut-wrap {
+            width: 190px;
+            height: 190px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .chart-legend {
+            display: grid;
+            gap: 18px;
+            font-size: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        /* TABLE */
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .records-header h2 {
+            font-size: 25px;
+            margin: 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .controls input,
+        .controls select {
+            padding: 12px 14px;
+            border: 1px solid #cbd7e6;
+            border-radius: 9px;
+            font-size: 14px;
+            background: white;
+            outline: none;
+        }
+
+        .controls input:focus,
+        .controls select:focus {
+            border-color: #0879d8;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        .refresh-btn,
+        .primary-btn {
+            background: #0879d8;
+            color: white;
+            border: 0;
+            padding: 12px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .refresh-btn:hover,
+        .primary-btn:hover,
+        .view-btn:hover {
+            background: #07549a;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #103653;
+            color: white;
+            padding: 17px 12px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        td {
+            padding: 13px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e1e8f0;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #f2f7fc;
+        }
+
+        .vehicle-badge {
+            background: #e1efff;
+            color: #07549a;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .violation-badge {
+            background: #ffe5e7;
+            color: #bd2028;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .lane-badge {
+            background: #fff0d0;
+            color: #946000;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        /* OPTIMIZED EVIDENCE IMAGES */
+
+        .evidence-img {
+            width: 115px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #e8edf4;
+            display: inline-block;
+        }
+
+        .evidence-img[data-src] {
+            visibility: hidden;
+        }
+
+        .evidence-unavailable {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 115px;
+            height: 70px;
+            padding: 8px;
+            border-radius: 8px;
+            background: #e8edf4;
+            color: #718096;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .view-btn {
+            display: inline-block;
+            background: #0879d8;
+            color: white;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+        }
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 18px;
+            color: #53657b;
+            font-size: 14px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            padding: 9px 13px;
+            border: 1px solid #d4deea;
+            background: white;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .pagination button.active {
+            background: #0879d8;
+            color: white;
+            border-color: #0879d8;
+        }
+
+        .pagination button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        /* OTHER PAGES */
+
+        .page-title {
+            font-size: 25px;
+            margin-bottom: 22px;
+        }
+
+        .report-row {
+            margin-bottom: 25px;
+        }
+
+        .report-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+            font-weight: bold;
+        }
+
+        .progress {
+            width: 100%;
+            height: 18px;
+            background: #e8edf4;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .red-progress {
+            background: #e3424f;
+        }
+
+        .yellow-progress {
+            background: #e9ad36;
+        }
+
+        .note {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 18px 0;
+            border-bottom: 1px solid #e1e8f0;
+        }
+
+        .setting-row p {
+            color: #718096;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .setting-row select {
+            padding: 10px;
+            border: 1px solid #cbd7e6;
+            border-radius: 8px;
+        }
+
+        .empty {
+            padding: 35px;
+            color: #718096;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media(max-width:1200px) {
+
+            .summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media(max-width:750px) {
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                margin-top: 15px;
+            }
+
+            .menu a {
+                padding: 11px;
+                margin: 3px;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .topbar {
+                padding: 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+        }
+
+        @media(max-width:500px) {
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .doughnut-layout {
+                flex-direction: column;
+            }
+
+            .setting-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
 
 </head>
 
@@ -663,1535 +690,2209 @@ tbody tr:hover {
 
 <div class="layout">
 
-<!-- SIDEBAR -->
+    <!-- SIDEBAR -->
 
-<aside class="sidebar">
+    <aside class="sidebar">
 
-    <div class="brand">
+        <div class="brand">
 
-        <i class="fa-solid fa-video"></i>
-
-        <h2>
-            Smart Traffic<br>
-            Violation Detection
-        </h2>
-
-    </div>
-
-    <nav class="menu">
-
-        <a href="#" class="active" data-page="dashboard">
-            <i class="fa-solid fa-house"></i>
-            Dashboard
-        </a>
-
-        <a href="#" data-page="violations">
-            <i class="fa-solid fa-car"></i>
-            Violations
-        </a>
-
-        {% if user_role in ("admin", "traffic_officer") %}
-        <a href="{{ url_for('video_processing_page') }}">
             <i class="fa-solid fa-video"></i>
-            Process Video
-        </a>
-        {% endif %}
 
-        {% if user_role in ("admin", "traffic_officer") %}
-        <a href="#" data-page="search">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            Search
-        </a>
-        {% endif %}
-
-        {% if user_role in ("admin", "supervisor") %}
-        <a href="#" data-page="reports">
-            <i class="fa-solid fa-chart-column"></i>
-            Reports
-        </a>
-        {% endif %}
-
-        <a href="#" data-page="settings">
-            <i class="fa-solid fa-gear"></i>
-            Settings
-        </a>
-
-        {% if user_role == "admin" %}
-        <a href="{{ url_for('users') }}">
-            <i class="fa-solid fa-users"></i>
-            Members
-        </a>
-        {% endif %}
-
-    </nav>
-
-    <div class="sidebar-bottom">
-
-        <img
-            src="{{ url_for('static', filename='Neon City Traffic at Dusk.png') }}"
-            alt="Traffic intersection"
-        >
-
-        <p>Smart Traffic Monitoring System</p>
-
-    </div>
-
-</aside>
-
-
-<!-- MAIN CONTENT -->
-
-<main class="main">
-
-<header class="topbar">
-
-    <div>
-
-        <h1>Smart Traffic Violation Detection System</h1>
-
-        <p id="pageSubtitle">
-            Traffic Management Dashboard
-        </p>
-
-    </div>
-
-    <div class="topbar-actions">
-        <span class="role-chip">{{ role_label }}</span>
-        <div class="date">
-            <i class="fa-regular fa-calendar"></i>
-            <span id="currentDate"></span>
-        </div>
-
-        <form class="logout-form" method="post" action="{{ url_for('logout') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="logout-button" type="submit">
-                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                Sign out
-            </button>
-        </form>
-    </div>
-
-</header>
-
-
-<div class="content">
-
-
-<!-- DASHBOARD PAGE -->
-
-<section class="page-section active" id="dashboard">
-
-    <div class="summary">
-
-        <div class="card blue">
-
-            <div class="card-icon">
-                <i class="fa-solid fa-layer-group"></i>
-            </div>
-
-            <div>
-                <h3>Total Violations</h3>
-                <h2>{{ total }}</h2>
-            </div>
+            <h2>
+                Smart Traffic<br>
+                Violation Detection
+            </h2>
 
         </div>
 
+        <nav class="menu">
 
-        <div class="card red">
+            <a href="#" class="active" data-page="dashboard">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
 
-            <div class="card-icon">
-                <i class="fa-solid fa-traffic-light"></i>
-            </div>
-
-            <div>
-                <h3>Red Light Violations</h3>
-                <h2>{{ red_count }}</h2>
-            </div>
-
-        </div>
-
-
-        <div class="card yellow">
-
-            <div class="card-icon">
-                <i class="fa-solid fa-road"></i>
-            </div>
-
-            <div>
-                <h3>Lane Violations</h3>
-                <h2>{{ lane_count }}</h2>
-            </div>
-
-        </div>
-
-
-        <div class="card green">
-
-            <div class="card-icon">
+            <a href="#" data-page="violations">
                 <i class="fa-solid fa-car"></i>
-            </div>
+                Violations
+            </a>
 
-            <div>
-                <h3>Vehicles Recorded</h3>
-                <h2>{{ vehicle_count }}</h2>
-            </div>
+            {% if user_role in ("admin", "traffic_officer") %}
 
-        </div>
+            <a href="{{ url_for('video_processing_page') }}">
+                <i class="fa-solid fa-video"></i>
+                Process Video
+            </a>
 
-    </div>
+            {% endif %}
 
+            {% if user_role in ("admin", "traffic_officer") %}
 
-    <!-- CHARTS -->
-
-    <div class="charts-grid">
-
-        <div class="panel">
-
-            <h2>
-                <i class="fa-solid fa-chart-pie"></i>
-                Violations Overview
-            </h2>
-
-            <div class="doughnut-layout">
-
-                <div class="doughnut-wrap">
-                    <canvas id="overviewChart"></canvas>
-                </div>
-
-                <div class="chart-legend">
-
-                    <div class="legend-item">
-
-                        <span class="dot"
-                        style="background:#f05259"></span>
-
-                        Red Light Violation
-
-                        <strong>({{ red_count }})</strong>
-
-                    </div>
-
-
-                    <div class="legend-item">
-
-                        <span class="dot"
-                        style="background:#f4bd35"></span>
-
-                        Lane Violation
-
-                        <strong>({{ lane_count }})</strong>
-
-                    </div>
-
-
-                    <div>
-
-                        <strong>
-                            {{ "%.1f"|format(
-                                (red_count / total * 100)
-                                if total else 0
-                            ) }}%
-                        </strong>
-
-                        red-light violations
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="panel">
-
-            <h2>
-
-                <i class="fa-solid fa-arrow-trend-up"></i>
-
-                Violations Over Time
-
-                <small style="font-size:15px;font-weight:normal">
-                    (Last 7 Days)
-                </small>
-
-            </h2>
-
-            <div class="chart-wrap">
-
-                <canvas id="trendChart"></canvas>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- RECENT RECORDS -->
-
-    <div class="panel">
-
-        <div class="records-header">
-
-            <h2>
-                <i class="fa-solid fa-file-lines"></i>
-                Recent Violation Records
-            </h2>
-
-            <div class="controls">
-
-                <input
-                    id="dashboardSearch"
-                    type="number"
-                    placeholder="Search by Vehicle ID..."
-                >
-
-                <select id="dashboardFilter">
-
-                    <option value="all">All Violations</option>
-
-                    <option value="Red Light Violation">
-                        Red Light
-                    </option>
-
-                    <option value="Lane Violation">
-                        Lane
-                    </option>
-
-                </select>
-
-                <button
-                    class="refresh-btn"
-                    onclick="refreshDashboard()"
-                    title="Refresh"
-                >
-
-                    <i class="fa-solid fa-rotate"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <div class="table-container">
-
-            <table>
-
-                <thead>
-
-                    <tr>
-                        <th>ID</th>
-                        <th>Vehicle ID</th>
-                        <th>Violation Type</th>
-                        <th>Date &amp; Time</th>
-                        <th>Evidence</th>
-                        <th>Action</th>
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="recentTable">
-
-                {% for v in recent_violations %}
-
-                    {% set image_name =
-                    v[4].replace('\\', '/').split('/')[-1]
-                    if v[4] else '' %}
-
-                    <tr
-                        class="dashboard-row"
-                        data-vehicle="{{ v[1] }}"
-                        data-type="{{ v[2] }}"
-                    >
-
-                        <td>{{ v[0] }}</td>
-
-                        <td>
-                            <span class="vehicle-badge">
-                                <i class="fa-solid fa-car"></i>
-                                {{ v[1] }}
-                            </span>
-                        </td>
-
-                        <td>
-
-                            {% if v[2] == "Red Light Violation" %}
-
-                                <span class="violation-badge">
-
-                                    <i class="fa-solid fa-traffic-light"></i>
-
-                                    {{ v[2] }}
-
-                                </span>
-
-                            {% else %}
-
-                                <span class="lane-badge">
-                                    {{ v[2] }}
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>{{ v[3] }}</td>
-
-                        <td>
-
-                            {% if image_name %}
-
-                                <a
-                                    href="{{ url_for('evidence', filename=image_name) }}"
-                                    target="_blank"
-                                >
-
-                                    <img
-                                        class="evidence-img"
-                                        src="{{ url_for('evidence', filename=image_name) }}"
-                                        alt="Evidence"
-                                    >
-
-                                </a>
-
-                            {% else %}
-
-                                No Image
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            {% if image_name %}
-
-                                <a
-                                    class="view-btn"
-                                    href="{{ url_for('evidence', filename=image_name) }}"
-                                    target="_blank"
-                                >
-
-                                    <i class="fa-solid fa-eye"></i>
-                                    View
-
-                                </a>
-
-                            {% else %}
-
-                                —
-
-                            {% endif %}
-
-                        </td>
-
-                    </tr>
-
-                {% else %}
-
-                    <tr>
-                        <td colspan="6" class="empty">
-                            No violations recorded yet.
-                        </td>
-                    </tr>
-
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-        <div class="table-footer">
-
-            <span>
-                Showing the latest {{ recent_violations|length }} records
-            </span>
-
-            <button
-                class="primary-btn"
-                onclick="showPage('violations')"
-            >
-
-                View All Violations
-
-            </button>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- VIOLATIONS PAGE -->
-
-<section class="page-section" id="violations">
-
-    <div class="panel">
-
-        <div class="records-header">
-
-            <h2>
-                <i class="fa-solid fa-file-lines"></i>
-                Violation Records
-            </h2>
-
-            <div class="controls">
-
-                <input
-                    id="recordSearch"
-                    type="number"
-                    placeholder="Search by Vehicle ID..."
-                >
-
-                <select id="filterSelect">
-
-                    <option value="all">All Violations</option>
-
-                    <option value="Red Light Violation">
-                        Red Light Violations
-                    </option>
-
-                    <option value="Lane Violation">
-                        Lane Violations
-                    </option>
-
-                </select>
-
-                <button
-                    class="refresh-btn"
-                    onclick="refreshDashboard()"
-                >
-
-                    <i class="fa-solid fa-rotate"></i>
-
-                </button>
-
-            </div>
-
-        </div>
-
-
-        <div class="table-container">
-
-            <table>
-
-                <thead>
-
-                    <tr>
-                        <th>ID</th>
-                        <th>Vehicle ID</th>
-                        <th>Violation Type</th>
-                        <th>Date &amp; Time</th>
-                        <th>Evidence</th>
-                        <th>Action</th>
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="violationTable">
-
-                {% for v in violations %}
-
-                    {% set image_name =
-                    v[4].replace('\\', '/').split('/')[-1]
-                    if v[4] else '' %}
-
-                    <tr
-                        class="violation-row"
-                        data-vehicle="{{ v[1] }}"
-                        data-type="{{ v[2] }}"
-                    >
-
-                        <td>{{ v[0] }}</td>
-
-                        <td>
-
-                            <span class="vehicle-badge">
-
-                                <i class="fa-solid fa-car"></i>
-
-                                {{ v[1] }}
-
-                            </span>
-
-                        </td>
-
-                        <td>
-
-                            {% if v[2] == "Red Light Violation" %}
-
-                                <span class="violation-badge">
-
-                                    <i class="fa-solid fa-traffic-light"></i>
-
-                                    {{ v[2] }}
-
-                                </span>
-
-                            {% else %}
-
-                                <span class="lane-badge">
-                                    {{ v[2] }}
-                                </span>
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>{{ v[3] }}</td>
-
-                        <td>
-
-                            {% if image_name %}
-
-                                <a
-                                    href="{{ url_for('evidence', filename=image_name) }}"
-                                    target="_blank"
-                                >
-
-                                    <img
-                                        class="evidence-img"
-                                        src="{{ url_for('evidence', filename=image_name) }}"
-                                        alt="Evidence"
-                                    >
-
-                                </a>
-
-                            {% else %}
-
-                                No Image
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-
-                            {% if image_name %}
-
-                                <a
-                                    class="view-btn"
-                                    href="{{ url_for('evidence', filename=image_name) }}"
-                                    target="_blank"
-                                >
-
-                                    <i class="fa-solid fa-eye"></i>
-                                    View
-
-                                </a>
-
-                            {% else %}
-
-                                —
-
-                            {% endif %}
-
-                        </td>
-
-                    </tr>
-
-                {% else %}
-
-                    <tr>
-                        <td colspan="6" class="empty">
-                            No violations recorded yet.
-                        </td>
-                    </tr>
-
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-
-        <div class="table-footer">
-
-            <span id="recordInfo"></span>
-
-            <div class="pagination" id="pagination"></div>
-
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- SEARCH PAGE -->
-
-{% if user_role in ("admin", "traffic_officer") %}
-<section class="page-section" id="search">
-
-    <div class="panel">
-
-        <h2 class="page-title">
-
-            <i class="fa-solid fa-magnifying-glass"></i>
-
-            Search Vehicle Violations
-
-        </h2>
-
-        <p style="margin-bottom:18px;color:#718096">
-
-            Enter a Vehicle ID to find its recorded violations.
-
-        </p>
-
-        <div class="controls" style="margin-bottom:24px">
-
-            <input
-                type="number"
-                id="vehicleSearch"
-                placeholder="Enter Vehicle ID"
-            >
-
-            <button
-                class="primary-btn"
-                onclick="searchVehicle()"
-            >
-
+            <a href="#" data-page="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
                 Search
+            </a>
 
-            </button>
+            {% endif %}
 
-            <button
-                class="refresh-btn"
-                onclick="clearVehicleSearch()"
+            {% if user_role in ("admin", "supervisor") %}
+
+            <a href="#" data-page="reports">
+                <i class="fa-solid fa-chart-column"></i>
+                Reports
+            </a>
+
+            {% endif %}
+
+            <a href="#" data-page="settings">
+                <i class="fa-solid fa-gear"></i>
+                Settings
+            </a>
+
+            {% if user_role == "admin" %}
+
+            <a href="{{ url_for('users') }}">
+                <i class="fa-solid fa-users"></i>
+                Members
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <img
+                src="{{ url_for('static', filename='Neon City Traffic at Dusk.png') }}"
+                alt="Traffic intersection"
+                loading="lazy"
+                decoding="async"
             >
 
-                Clear
-
-            </button>
+            <p>Smart Traffic Monitoring System</p>
 
         </div>
 
-        <div id="searchResult">
+    </aside>
 
-            Enter a Vehicle ID to search the records.
+    <!-- MAIN CONTENT -->
 
-        </div>
+    <main class="main">
 
-    </div>
-
-</section>
-{% endif %}
-
-
-<!-- REPORTS PAGE -->
-
-{% if user_role in ("admin", "supervisor") %}
-<section class="page-section" id="reports">
-
-    <div class="panel">
-
-        <h2 class="page-title">
-
-            <i class="fa-solid fa-chart-column"></i>
-
-            Traffic Violation Reports
-
-        </h2>
-
-
-        <div class="report-row">
-
-            <div class="report-label">
-
-                <span>Red Light Violations</span>
-
-                <span>{{ red_count }} / {{ total }}</span>
-
-            </div>
-
-            <div class="progress">
-
-                <div
-                    class="progress-bar red-progress"
-                    style="width:{{ (red_count / total * 100) if total else 0 }}%"
-                ></div>
-
-            </div>
-
-        </div>
-
-
-        <div class="report-row">
-
-            <div class="report-label">
-
-                <span>Lane Violations</span>
-
-                <span>{{ lane_count }} / {{ total }}</span>
-
-            </div>
-
-            <div class="progress">
-
-                <div
-                    class="progress-bar yellow-progress"
-                    style="width:{{ (lane_count / total * 100) if total else 0 }}%"
-                ></div>
-
-            </div>
-
-        </div>
-
-
-        <p class="note">
-
-            Statistics are calculated from the violation records
-            currently stored in the database.
-
-        </p>
-
-    </div>
-
-
-    <div class="charts-grid">
-
-        <div class="panel">
-
-            <h2>Violation Distribution</h2>
-
-            <div class="chart-wrap">
-
-                <canvas id="reportChart"></canvas>
-
-            </div>
-
-        </div>
-
-
-        <div class="panel">
-
-            <h2>Last 7 Days</h2>
-
-            <div class="chart-wrap">
-
-                <canvas id="reportTrend"></canvas>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-{% endif %}
-
-
-<!-- SETTINGS PAGE -->
-
-<section class="page-section" id="settings">
-
-    <div class="panel">
-
-        <h2 class="page-title">
-
-            <i class="fa-solid fa-gear"></i>
-
-            Dashboard Settings
-
-        </h2>
-
-
-        <div class="setting-row">
+        <header class="topbar">
 
             <div>
 
-                <h3>Automatic Refresh</h3>
+                <h1>Smart Traffic Violation Detection System</h1>
 
-                <p>
-                    Automatically reload the dashboard to show
-                    newly recorded violations.
+                <p id="pageSubtitle">
+                    Traffic Management Dashboard
                 </p>
 
             </div>
 
-            <input
-                type="checkbox"
-                id="autoRefresh"
-            >
+            <div class="topbar-actions">
 
-        </div>
+                <span class="role-chip">{{ role_label }}</span>
 
+                <div class="date">
 
-        <div class="setting-row">
+                    <i class="fa-regular fa-calendar"></i>
 
-            <div>
+                    <span id="currentDate"></span>
 
-                <h3>Refresh Interval</h3>
+                </div>
 
-                <p>
-                    Choose how often the dashboard should refresh.
-                </p>
+                <form
+                    class="logout-form"
+                    method="post"
+                    action="{{ url_for('logout') }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button class="logout-button" type="submit">
+
+                        <i
+                            class="fa-solid fa-right-from-bracket"
+                            aria-hidden="true"
+                        ></i>
+
+                        Sign out
+
+                    </button>
+
+                </form>
 
             </div>
 
-            <select id="refreshInterval">
+        </header>
 
-                <option value="10">10 seconds</option>
+        <div class="content">
 
-                <option value="20">20 seconds</option>
+            <!-- DASHBOARD PAGE -->
 
-                <option value="30">30 seconds</option>
+            <section class="page-section active" id="dashboard">
 
-                <option value="60">60 seconds</option>
+                <div class="summary">
 
-            </select>
+                    <div class="card blue">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+
+                        <div>
+                            <h3>Total Violations</h3>
+                            <h2>{{ total }}</h2>
+                        </div>
+
+                    </div>
+
+                    <div class="card red">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-traffic-light"></i>
+                        </div>
+
+                        <div>
+                            <h3>Red Light Violations</h3>
+                            <h2>{{ red_count }}</h2>
+                        </div>
+
+                    </div>
+
+                    <div class="card yellow">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-road"></i>
+                        </div>
+
+                        <div>
+                            <h3>Lane Violations</h3>
+                            <h2>{{ lane_count }}</h2>
+                        </div>
+
+                    </div>
+
+                    <div class="card green">
+
+                        <div class="card-icon">
+                            <i class="fa-solid fa-car"></i>
+                        </div>
+
+                        <div>
+                            <h3>Vehicles Recorded</h3>
+                            <h2>{{ vehicle_count }}</h2>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- CHARTS -->
+
+                <div class="charts-grid">
+
+                    <div class="panel">
+
+                        <h2>
+                            <i class="fa-solid fa-chart-pie"></i>
+                            Violations Overview
+                        </h2>
+
+                        <div class="doughnut-layout">
+
+                            <div class="doughnut-wrap">
+                                <canvas id="overviewChart"></canvas>
+                            </div>
+
+                            <div class="chart-legend">
+
+                                <div class="legend-item">
+
+                                    <span
+                                        class="dot"
+                                        style="background:#f05259"
+                                    ></span>
+
+                                    Red Light Violation
+
+                                    <strong>({{ red_count }})</strong>
+
+                                </div>
+
+                                <div class="legend-item">
+
+                                    <span
+                                        class="dot"
+                                        style="background:#f4bd35"
+                                    ></span>
+
+                                    Lane Violation
+
+                                    <strong>({{ lane_count }})</strong>
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+
+                                        {{ "%.1f"|format(
+                                            (red_count / total * 100)
+                                            if total else 0
+                                        ) }}%
+
+                                    </strong>
+
+                                    red-light violations
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>
+
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+
+                            Violations Over Time
+
+                            <small style="font-size:15px;font-weight:normal">
+                                (Last 7 Days)
+                            </small>
+
+                        </h2>
+
+                        <div class="chart-wrap">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- RECENT RECORDS -->
+
+                <div class="panel">
+
+                    <div class="records-header">
+
+                        <h2>
+                            <i class="fa-solid fa-file-lines"></i>
+                            Recent Violation Records
+                        </h2>
+
+                        <div class="controls">
+
+                            <input
+                                id="dashboardSearch"
+                                type="number"
+                                placeholder="Search by Vehicle ID..."
+                            >
+
+                            <select id="dashboardFilter">
+
+                                <option value="all">
+                                    All Violations
+                                </option>
+
+                                <option value="Red Light Violation">
+                                    Red Light
+                                </option>
+
+                                <option value="Lane Violation">
+                                    Lane
+                                </option>
+
+                            </select>
+
+                            <button
+                                class="refresh-btn"
+                                onclick="refreshDashboard()"
+                                title="Refresh"
+                            >
+
+                                <i class="fa-solid fa-rotate"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Vehicle ID</th>
+                                    <th>Violation Type</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Evidence</th>
+                                    <th>Action</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="recentTable">
+
+                            {% for v in recent_violations %}
+
+                                {% set image_name =
+                                v[4].replace('\\', '/').split('/')[-1]
+                                if v[4] else '' %}
+
+                                <tr
+                                    class="dashboard-row"
+                                    data-vehicle="{{ v[1] }}"
+                                    data-type="{{ v[2] }}"
+                                >
+
+                                    <td>{{ v[0] }}</td>
+
+                                    <td>
+
+                                        <span class="vehicle-badge">
+
+                                            <i class="fa-solid fa-car"></i>
+
+                                            {{ v[1] }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if v[2] == "Red Light Violation" %}
+
+                                        <span class="violation-badge">
+
+                                            <i class="fa-solid fa-traffic-light"></i>
+
+                                            {{ v[2] }}
+
+                                        </span>
+
+                                        {% else %}
+
+                                        <span class="lane-badge">
+                                            {{ v[2] }}
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>{{ v[3] }}</td>
+
+                                    <td>
+
+                                        {% if image_name %}
+
+                                        <a
+                                            href="{{ url_for('evidence', filename=image_name) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+
+                                            <img
+                                                class="evidence-img"
+                                                data-src="{{ url_for('evidence', filename=image_name) }}"
+                                                loading="lazy"
+                                                decoding="async"
+                                                alt="Evidence"
+                                            >
+
+                                        </a>
+
+                                        {% else %}
+
+                                        <span class="evidence-unavailable">
+                                            Evidence unavailable
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if image_name %}
+
+                                        <a
+                                            class="view-btn"
+                                            href="{{ url_for('evidence', filename=image_name) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+
+                                            <i class="fa-solid fa-eye"></i>
+
+                                            View
+
+                                        </a>
+
+                                        {% else %}
+
+                                        —
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="6" class="empty">
+                                        No violations recorded yet.
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="table-footer">
+
+                        <span id="recentRecordInfo">
+
+                            Showing the latest
+                            {{ recent_violations|length }} records
+
+                        </span>
+
+                        <button
+                            class="primary-btn"
+                            onclick="showPage('violations')"
+                        >
+
+                            View All Violations
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- VIOLATIONS PAGE -->
+
+            <section class="page-section" id="violations">
+
+                <div class="panel">
+
+                    <div class="records-header">
+
+                        <h2>
+
+                            <i class="fa-solid fa-file-lines"></i>
+
+                            Violation Records
+
+                        </h2>
+
+                        <div class="controls">
+
+                            <input
+                                id="recordSearch"
+                                type="number"
+                                placeholder="Search by Vehicle ID..."
+                            >
+
+                            <select id="filterSelect">
+
+                                <option value="all">
+                                    All Violations
+                                </option>
+
+                                <option value="Red Light Violation">
+                                    Red Light Violations
+                                </option>
+
+                                <option value="Lane Violation">
+                                    Lane Violations
+                                </option>
+
+                            </select>
+
+                            <button
+                                class="refresh-btn"
+                                onclick="refreshDashboard()"
+                                title="Refresh"
+                            >
+
+                                <i class="fa-solid fa-rotate"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Vehicle ID</th>
+                                    <th>Violation Type</th>
+                                    <th>Date &amp; Time</th>
+                                    <th>Evidence</th>
+                                    <th>Action</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="violationTable">
+
+                            {% for v in violations %}
+
+                                {% set image_name =
+                                v[4].replace('\\', '/').split('/')[-1]
+                                if v[4] else '' %}
+
+                                <tr
+                                    class="violation-row"
+                                    data-vehicle="{{ v[1] }}"
+                                    data-type="{{ v[2] }}"
+                                    style="display:none"
+                                >
+
+                                    <td>{{ v[0] }}</td>
+
+                                    <td>
+
+                                        <span class="vehicle-badge">
+
+                                            <i class="fa-solid fa-car"></i>
+
+                                            {{ v[1] }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if v[2] == "Red Light Violation" %}
+
+                                        <span class="violation-badge">
+
+                                            <i class="fa-solid fa-traffic-light"></i>
+
+                                            {{ v[2] }}
+
+                                        </span>
+
+                                        {% else %}
+
+                                        <span class="lane-badge">
+
+                                            {{ v[2] }}
+
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>{{ v[3] }}</td>
+
+                                    <td>
+
+                                        {% if image_name %}
+
+                                        <a
+                                            href="{{ url_for('evidence', filename=image_name) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+
+                                            <img
+                                                class="evidence-img"
+                                                data-src="{{ url_for('evidence', filename=image_name) }}"
+                                                loading="lazy"
+                                                decoding="async"
+                                                alt="Evidence"
+                                            >
+
+                                        </a>
+
+                                        {% else %}
+
+                                        <span class="evidence-unavailable">
+                                            Evidence unavailable
+                                        </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if image_name %}
+
+                                        <a
+                                            class="view-btn"
+                                            href="{{ url_for('evidence', filename=image_name) }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+
+                                            <i class="fa-solid fa-eye"></i>
+
+                                            View
+
+                                        </a>
+
+                                        {% else %}
+
+                                        —
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="6" class="empty">
+                                        No violations recorded yet.
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="table-footer">
+
+                        <span id="recordInfo"></span>
+
+                        <div
+                            class="pagination"
+                            id="pagination"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SEARCH PAGE -->
+
+            {% if user_role in ("admin", "traffic_officer") %}
+
+            <section class="page-section" id="search">
+
+                <div class="panel">
+
+                    <h2 class="page-title">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        Search Vehicle Violations
+
+                    </h2>
+
+                    <p style="margin-bottom:18px;color:#718096">
+
+                        Enter a Vehicle ID to find its recorded violations.
+
+                    </p>
+
+                    <div class="controls" style="margin-bottom:24px">
+
+                        <input
+                            type="number"
+                            id="vehicleSearch"
+                            placeholder="Enter Vehicle ID"
+                        >
+
+                        <button
+                            class="primary-btn"
+                            onclick="searchVehicle()"
+                        >
+
+                            Search
+
+                        </button>
+
+                        <button
+                            class="refresh-btn"
+                            onclick="clearVehicleSearch()"
+                        >
+
+                            Clear
+
+                        </button>
+
+                    </div>
+
+                    <div
+                        id="searchResult"
+                        class="table-container"
+                    >
+
+                        Enter a Vehicle ID to search the records.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+            <!-- REPORTS PAGE -->
+
+            {% if user_role in ("admin", "supervisor") %}
+
+            <section class="page-section" id="reports">
+
+                <div class="panel">
+
+                    <h2 class="page-title">
+
+                        <i class="fa-solid fa-chart-column"></i>
+
+                        Traffic Violation Reports
+
+                    </h2>
+
+                    <div class="report-row">
+
+                        <div class="report-label">
+
+                            <span>Red Light Violations</span>
+
+                            <span>{{ red_count }} / {{ total }}</span>
+
+                        </div>
+
+                        <div class="progress">
+
+                            <div
+                                class="progress-bar red-progress"
+                                style="width:{{ (red_count / total * 100) if total else 0 }}%"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-row">
+
+                        <div class="report-label">
+
+                            <span>Lane Violations</span>
+
+                            <span>{{ lane_count }} / {{ total }}</span>
+
+                        </div>
+
+                        <div class="progress">
+
+                            <div
+                                class="progress-bar yellow-progress"
+                                style="width:{{ (lane_count / total * 100) if total else 0 }}%"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                    <p class="note">
+
+                        Statistics are calculated from the violation
+                        records currently stored in the database.
+
+                    </p>
+
+                </div>
+
+                <div class="charts-grid">
+
+                    <div class="panel">
+
+                        <h2>Violation Distribution</h2>
+
+                        <div class="chart-wrap">
+
+                            <canvas id="reportChart"></canvas>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel">
+
+                        <h2>Last 7 Days</h2>
+
+                        <div class="chart-wrap">
+
+                            <canvas id="reportTrend"></canvas>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+            <!-- SETTINGS PAGE -->
+
+            <section class="page-section" id="settings">
+
+                <div class="panel">
+
+                    <h2 class="page-title">
+
+                        <i class="fa-solid fa-gear"></i>
+
+                        Dashboard Settings
+
+                    </h2>
+
+                    <div class="setting-row">
+
+                        <div>
+
+                            <h3>Automatic Refresh</h3>
+
+                            <p>
+
+                                Automatically reload the dashboard to
+                                show newly recorded violations.
+
+                            </p>
+
+                        </div>
+
+                        <input
+                            type="checkbox"
+                            id="autoRefresh"
+                        >
+
+                    </div>
+
+                    <div class="setting-row">
+
+                        <div>
+
+                            <h3>Refresh Interval</h3>
+
+                            <p>
+
+                                Choose how often the dashboard
+                                should refresh.
+
+                            </p>
+
+                        </div>
+
+                        <select id="refreshInterval">
+
+                            <option value="10">10 seconds</option>
+
+                            <option value="20">20 seconds</option>
+
+                            <option value="30">30 seconds</option>
+
+                            <option value="60">60 seconds</option>
+
+                        </select>
+
+                    </div>
+
+                    <button
+                        class="primary-btn"
+                        style="margin-top:20px"
+                        onclick="saveSettings()"
+                    >
+
+                        <i class="fa-solid fa-floppy-disk"></i>
+
+                        Save Settings
+
+                    </button>
+
+                    <p
+                        id="settingsMessage"
+                        style="margin-top:15px;color:#087b60"
+                    ></p>
+
+                </div>
+
+            </section>
 
         </div>
 
-
-        <button
-            class="primary-btn"
-            style="margin-top:20px"
-            onclick="saveSettings()"
-        >
-
-            <i class="fa-solid fa-floppy-disk"></i>
-
-            Save Settings
-
-        </button>
-
-        <p
-            id="settingsMessage"
-            style="margin-top:15px;color:#087b60"
-        ></p>
-
-    </div>
-
-</section>
-
+    </main>
 
 </div>
-
-</main>
-
-</div>
-
 
 <!-- JAVASCRIPT -->
 
 <script>
 
-// PAGE NAVIGATION
+    // ==========================================
+    // OPTIMIZED EVIDENCE IMAGE LOADING
+    // ==========================================
 
-const pageTitles = {
+    function loadVisibleEvidence() {
 
-    dashboard: "Traffic Management Dashboard",
-
-    violations: "Recorded Traffic Violations",
-
-    search: "Search Vehicle Records",
-
-    reports: "Traffic Violation Reports",
-
-    settings: "Dashboard Settings"
-
-};
-
-
-function showPage(name) {
-
-    document.querySelectorAll(".page-section")
-        .forEach(s => s.classList.remove("active"));
-
-    document.querySelectorAll(".menu a")
-        .forEach(a => a.classList.remove("active"));
-
-    const page = document.getElementById(name);
-
-    if (!page) return;
-
-    page.classList.add("active");
-
-    const link = document.querySelector(
-        `.menu a[data-page="${name}"]`
-    );
-
-    if (link) {
-        link.classList.add("active");
-    }
-
-    document.getElementById("pageSubtitle").textContent =
-        pageTitles[name];
-
-    if (name === "violations") {
-        filterRecords();
-    }
-
-}
-
-
-// NAVIGATION BUTTONS
-
-document.querySelectorAll(".menu a[data-page]").forEach(a => {
-
-    a.addEventListener("click", e => {
-
-        e.preventDefault();
-
-        showPage(a.dataset.page);
-
-    });
-
-});
-
-
-// DATE AND TIME
-
-document.getElementById("currentDate").textContent =
-    new Date().toLocaleString("en-GB", {
-
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true
-
-    });
-
-
-// CHART DATA
-
-const chartLabels = {{ chart_labels|tojson }};
-
-const dailyCounts = {{ daily_counts|tojson }};
-
-const redCount = {{ red_count|tojson }};
-
-const laneCount = {{ lane_count|tojson }};
-
-
-// DOUGHNUT CHART CENTRE TEXT
-
-const centreText = {
-
-    id: "centreText",
-
-    afterDraw(chart) {
-
-        if (chart.config.type !== "doughnut") return;
-
-        const {ctx, chartArea} = chart;
-
-        if (!chartArea) return;
-
-        ctx.save();
-
-        ctx.font = "bold 27px Arial";
-
-        ctx.fillStyle = "#123653";
-
-        ctx.textAlign = "center";
-
-        ctx.textBaseline = "middle";
-
-        ctx.fillText(
-            "{{ total }}",
-            (chartArea.left + chartArea.right) / 2,
-            (chartArea.top + chartArea.bottom) / 2 - 7
+        const activePage = document.querySelector(
+            ".page-section.active"
         );
 
-        ctx.font = "14px Arial";
+        if (!activePage) return;
 
-        ctx.fillText(
-            "Total",
-            (chartArea.left + chartArea.right) / 2,
-            (chartArea.top + chartArea.bottom) / 2 + 17
+        const images = activePage.querySelectorAll(
+            "img.evidence-img[data-src]"
         );
 
-        ctx.restore();
+        images.forEach(img => {
+
+            if (img.getClientRects().length === 0) {
+                return;
+            }
+
+            const imageUrl = img.dataset.src;
+
+            if (!imageUrl) return;
+
+            img.onerror = function () {
+
+                const placeholder = document.createElement("span");
+
+                placeholder.className = "evidence-unavailable";
+
+                placeholder.textContent = "Evidence unavailable";
+
+                img.replaceWith(placeholder);
+
+            };
+
+            img.src = imageUrl;
+
+            img.removeAttribute("data-src");
+
+        });
 
     }
 
-};
 
+    // ==========================================
+    // PAGE NAVIGATION
+    // ==========================================
 
-// DOUGHNUT CHART
+    const pageTitles = {
 
-function makeDoughnut(id) {
+        dashboard: "Traffic Management Dashboard",
 
-    const el = document.getElementById(id);
+        violations: "Recorded Traffic Violations",
 
-    if (!el) return;
+        search: "Search Vehicle Records",
 
-    new Chart(el, {
+        reports: "Traffic Violation Reports",
 
-        type: "doughnut",
-
-        data: {
-
-            labels: [
-                "Red Light Violation",
-                "Lane Violation"
-            ],
-
-            datasets: [{
-
-                data: [redCount, laneCount],
-
-                backgroundColor: [
-                    "#f05259",
-                    "#f4bd35"
-                ],
-
-                borderWidth: 0,
-
-                hoverOffset: 5
-
-            }]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            cutout: "68%",
-
-            plugins: {
-
-                legend: {
-                    display: false
-                }
-
-            }
-
-        },
-
-        plugins: [centreText]
-
-    });
-
-}
-
-
-// LINE CHART
-
-function makeTrend(id) {
-
-    const el = document.getElementById(id);
-
-    if (!el) return;
-
-    new Chart(el, {
-
-        type: "line",
-
-        data: {
-
-            labels: chartLabels,
-
-            datasets: [{
-
-                label: "Violations",
-
-                data: dailyCounts,
-
-                borderColor: "#0879e8",
-
-                backgroundColor: "rgba(8,121,232,.16)",
-
-                fill: true,
-
-                tension: .3,
-
-                pointRadius: 4,
-
-                pointBackgroundColor: "#fff",
-
-                pointBorderWidth: 2
-
-            }]
-
-        },
-
-        options: {
-
-            responsive: true,
-
-            maintainAspectRatio: false,
-
-            plugins: {
-
-                legend: {
-                    display: false
-                }
-
-            },
-
-            scales: {
-
-                y: {
-
-                    beginAtZero: true,
-
-                    ticks: {
-                        precision: 0
-                    }
-
-                },
-
-                x: {
-
-                    grid: {
-                        display: false
-                    }
-
-                }
-
-            }
-
-        }
-
-    });
-
-}
-
-
-// CREATE CHARTS
-
-makeDoughnut("overviewChart");
-
-makeTrend("trendChart");
-
-makeDoughnut("reportChart");
-
-makeTrend("reportTrend");
-
-
-// VIOLATION RECORDS
-
-const rows = Array.from(
-    document.querySelectorAll(".violation-row")
-);
-
-let filteredRows = rows;
-
-let currentPage = 1;
-
-const pageSize = 10;
-
-
-// FILTER RECORDS
-
-function filterRecords() {
-
-    const type =
-        document.getElementById("filterSelect").value;
-
-    const term =
-        document.getElementById("recordSearch").value.trim();
-
-    filteredRows = rows.filter(r =>
-
-        (type === "all" || r.dataset.type === type) &&
-
-        (!term || r.dataset.vehicle === term)
-
-    );
-
-    currentPage = 1;
-
-    showTablePage();
-
-}
-
-
-// PAGINATION
-
-function showTablePage() {
-
-    rows.forEach(r => r.style.display = "none");
-
-    const pages = Math.ceil(
-        filteredRows.length / pageSize
-    );
-
-    if (pages && currentPage > pages) {
-        currentPage = pages;
-    }
-
-    const start = (currentPage - 1) * pageSize;
-
-    filteredRows
-        .slice(start, start + pageSize)
-        .forEach(r => r.style.display = "");
-
-    document.getElementById("recordInfo").textContent =
-
-        filteredRows.length
-
-        ? `Showing ${start + 1} - ${Math.min(
-            start + pageSize,
-            filteredRows.length
-        )} of ${filteredRows.length} records`
-
-        : "No matching records found.";
-
-    const box = document.getElementById("pagination");
-
-    box.innerHTML = "";
-
-    if (pages <= 1) return;
-
-    const add = (
-        label,
-        page,
-        disabled = false,
-        active = false
-    ) => {
-
-        const b = document.createElement("button");
-
-        b.innerHTML = label;
-
-        b.disabled = disabled;
-
-        if (active) {
-            b.classList.add("active");
-        }
-
-        b.onclick = () => {
-
-            currentPage = page;
-
-            showTablePage();
-
-        };
-
-        box.appendChild(b);
+        settings: "Dashboard Settings"
 
     };
 
 
-    add("&laquo;", currentPage - 1, currentPage === 1);
+    function showPage(name) {
 
-    for (let p = 1; p <= pages; p++) {
+        const page = document.getElementById(name);
 
-        add(
-            String(p),
-            p,
-            false,
-            p === currentPage
+        if (!page) return;
+
+        document.querySelectorAll(".page-section")
+            .forEach(section => {
+
+                section.classList.remove("active");
+
+            });
+
+        document.querySelectorAll(".menu a")
+            .forEach(link => {
+
+                link.classList.remove("active");
+
+            });
+
+        page.classList.add("active");
+
+        const link = document.querySelector(
+            `.menu a[data-page="${name}"]`
+        );
+
+        if (link) {
+
+            link.classList.add("active");
+
+        }
+
+        document.getElementById("pageSubtitle").textContent =
+            pageTitles[name] || "Traffic Management Dashboard";
+
+        if (name === "violations") {
+
+            filterRecords();
+
+        }
+
+        if (name === "reports") {
+
+            initializeReportCharts();
+
+        }
+
+        loadVisibleEvidence();
+
+    }
+
+
+    // ==========================================
+    // NAVIGATION BUTTONS
+    // ==========================================
+
+    document.querySelectorAll(".menu a[data-page]")
+        .forEach(link => {
+
+            link.addEventListener("click", event => {
+
+                event.preventDefault();
+
+                showPage(link.dataset.page);
+
+            });
+
+        });
+
+
+    // ==========================================
+    // DATE AND TIME
+    // ==========================================
+
+    document.getElementById("currentDate").textContent =
+
+        new Date().toLocaleString("en-GB", {
+
+            day: "2-digit",
+
+            month: "short",
+
+            year: "numeric",
+
+            hour: "2-digit",
+
+            minute: "2-digit",
+
+            hour12: true
+
+        });
+
+
+    // ==========================================
+    // CHART DATA
+    // ==========================================
+
+    const chartLabels = {{ chart_labels|tojson }};
+
+    const dailyCounts = {{ daily_counts|tojson }};
+
+    const redCount = {{ red_count|tojson }};
+
+    const laneCount = {{ lane_count|tojson }};
+
+    const totalCount = {{ total|tojson }};
+
+
+    // ==========================================
+    // DOUGHNUT CHART CENTRE TEXT
+    // ==========================================
+
+    const centreText = {
+
+        id: "centreText",
+
+        afterDraw(chart) {
+
+            if (chart.config.type !== "doughnut") return;
+
+            const {ctx, chartArea} = chart;
+
+            if (!chartArea) return;
+
+            ctx.save();
+
+            ctx.font = "bold 27px Arial";
+
+            ctx.fillStyle = "#123653";
+
+            ctx.textAlign = "center";
+
+            ctx.textBaseline = "middle";
+
+            ctx.fillText(
+
+                String(totalCount),
+
+                (chartArea.left + chartArea.right) / 2,
+
+                (chartArea.top + chartArea.bottom) / 2 - 7
+
+            );
+
+            ctx.font = "14px Arial";
+
+            ctx.fillText(
+
+                "Total",
+
+                (chartArea.left + chartArea.right) / 2,
+
+                (chartArea.top + chartArea.bottom) / 2 + 17
+
+            );
+
+            ctx.restore();
+
+        }
+
+    };
+
+
+    // ==========================================
+    // DOUGHNUT CHART
+    // ==========================================
+
+    function makeDoughnut(id) {
+
+        const element = document.getElementById(id);
+
+        if (!element || typeof Chart === "undefined") return;
+
+        if (Chart.getChart(element)) return;
+
+        new Chart(element, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+
+                    "Red Light Violation",
+
+                    "Lane Violation"
+
+                ],
+
+                datasets: [{
+
+                    data: [redCount, laneCount],
+
+                    backgroundColor: [
+
+                        "#f05259",
+
+                        "#f4bd35"
+
+                    ],
+
+                    borderWidth: 0,
+
+                    hoverOffset: 5
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "68%",
+
+                plugins: {
+
+                    legend: {
+
+                        display: false
+
+                    }
+
+                }
+
+            },
+
+            plugins: [centreText]
+
+        });
+
+    }
+
+
+    // ==========================================
+    // LINE CHART
+    // ==========================================
+
+    function makeTrend(id) {
+
+        const element = document.getElementById(id);
+
+        if (!element || typeof Chart === "undefined") return;
+
+        if (Chart.getChart(element)) return;
+
+        new Chart(element, {
+
+            type: "line",
+
+            data: {
+
+                labels: chartLabels,
+
+                datasets: [{
+
+                    label: "Violations",
+
+                    data: dailyCounts,
+
+                    borderColor: "#0879e8",
+
+                    backgroundColor: "rgba(8,121,232,.16)",
+
+                    fill: true,
+
+                    tension: .3,
+
+                    pointRadius: 4,
+
+                    pointBackgroundColor: "#fff",
+
+                    pointBorderWidth: 2
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        display: false
+
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            precision: 0
+
+                        }
+
+                    },
+
+                    x: {
+
+                        grid: {
+
+                            display: false
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // INITIALIZE CHARTS
+    // ==========================================
+
+    function initializeDashboardCharts() {
+
+        try {
+
+            makeDoughnut("overviewChart");
+
+            makeTrend("trendChart");
+
+        } catch (error) {
+
+            console.warn("Dashboard charts unavailable.", error);
+
+        }
+
+    }
+
+
+    function initializeReportCharts() {
+
+        try {
+
+            makeDoughnut("reportChart");
+
+            makeTrend("reportTrend");
+
+        } catch (error) {
+
+            console.warn("Report charts unavailable.", error);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // VIOLATION TYPE MATCHING
+    // ==========================================
+
+    function matchesViolationType(recordType, selectedType) {
+
+        if (selectedType === "all") {
+
+            return true;
+
+        }
+
+        if (selectedType === "Lane Violation") {
+
+            return (
+
+                recordType === "Lane Violation" ||
+
+                recordType === "Potential Lane Violation"
+
+            );
+
+        }
+
+        return recordType === selectedType;
+
+    }
+
+
+    // ==========================================
+    // RECENT DASHBOARD RECORDS
+    // ==========================================
+
+    const dashboardRows = Array.from(
+
+        document.querySelectorAll(".dashboard-row")
+
+    );
+
+
+    function filterDashboardRecords() {
+
+        const type = document.getElementById(
+            "dashboardFilter"
+        ).value;
+
+        const term = document.getElementById(
+            "dashboardSearch"
+        ).value.trim();
+
+        let visibleCount = 0;
+
+        dashboardRows.forEach(row => {
+
+            const typeMatches = matchesViolationType(
+
+                row.dataset.type,
+
+                type
+
+            );
+
+            const vehicleMatches = (
+
+                !term || row.dataset.vehicle === term
+
+            );
+
+            const visible = typeMatches && vehicleMatches;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+
+                visibleCount++;
+
+            }
+
+        });
+
+        document.getElementById("recentRecordInfo").textContent =
+
+            `Showing ${visibleCount} of ${dashboardRows.length} recent records`;
+
+        loadVisibleEvidence();
+
+    }
+
+
+    document.getElementById("dashboardFilter")
+        .addEventListener("change", filterDashboardRecords);
+
+    document.getElementById("dashboardSearch")
+        .addEventListener("input", filterDashboardRecords);
+
+
+    // ==========================================
+    // VIOLATION RECORDS
+    // ==========================================
+
+    const rows = Array.from(
+
+        document.querySelectorAll(
+            "#violationTable .violation-row"
+        )
+
+    );
+
+    let filteredRows = rows;
+
+    let currentPage = 1;
+
+    const pageSize = 10;
+
+
+    // ==========================================
+    // FILTER RECORDS
+    // ==========================================
+
+    function filterRecords() {
+
+        const type = document.getElementById(
+            "filterSelect"
+        ).value;
+
+        const term = document.getElementById(
+            "recordSearch"
+        ).value.trim();
+
+        filteredRows = rows.filter(row => {
+
+            const typeMatches = matchesViolationType(
+
+                row.dataset.type,
+
+                type
+
+            );
+
+            const vehicleMatches = (
+
+                !term || row.dataset.vehicle === term
+
+            );
+
+            return typeMatches && vehicleMatches;
+
+        });
+
+        currentPage = 1;
+
+        showTablePage();
+
+    }
+
+
+    // ==========================================
+    // PAGINATION
+    // ==========================================
+
+    function showTablePage() {
+
+        rows.forEach(row => {
+
+            row.style.display = "none";
+
+        });
+
+        const pages = Math.ceil(
+
+            filteredRows.length / pageSize
+
+        );
+
+        if (pages && currentPage > pages) {
+
+            currentPage = pages;
+
+        }
+
+        if (currentPage < 1) {
+
+            currentPage = 1;
+
+        }
+
+        const start = (currentPage - 1) * pageSize;
+
+        filteredRows
+
+            .slice(start, start + pageSize)
+
+            .forEach(row => {
+
+                row.style.display = "";
+
+            });
+
+        const recordInfo = document.getElementById(
+            "recordInfo"
+        );
+
+        if (filteredRows.length) {
+
+            recordInfo.textContent =
+
+                `Showing ${start + 1} - ${Math.min(
+                    start + pageSize,
+                    filteredRows.length
+                )} of ${filteredRows.length} records`;
+
+        } else {
+
+            recordInfo.textContent = "No matching records found.";
+
+        }
+
+        const box = document.getElementById("pagination");
+
+        box.innerHTML = "";
+
+        loadVisibleEvidence();
+
+        if (pages <= 1) return;
+
+
+        function addButton(
+            label,
+            page,
+            disabled = false,
+            active = false
+        ) {
+
+            const button = document.createElement("button");
+
+            button.textContent = label;
+
+            button.disabled = disabled;
+
+            if (active) {
+
+                button.classList.add("active");
+
+            }
+
+            button.onclick = function () {
+
+                currentPage = page;
+
+                showTablePage();
+
+            };
+
+            box.appendChild(button);
+
+        }
+
+
+        addButton(
+
+            "«",
+
+            currentPage - 1,
+
+            currentPage === 1
+
+        );
+
+
+        const pageNumbers = new Set([1, pages]);
+
+        for (
+
+            let page = Math.max(1, currentPage - 2);
+
+            page <= Math.min(pages, currentPage + 2);
+
+            page++
+
+        ) {
+
+            pageNumbers.add(page);
+
+        }
+
+        const sortedPages = Array.from(pageNumbers)
+
+            .sort((a, b) => a - b);
+
+        let previousPage = 0;
+
+        sortedPages.forEach(page => {
+
+            if (previousPage && page - previousPage > 1) {
+
+                const dots = document.createElement("button");
+
+                dots.textContent = "...";
+
+                dots.disabled = true;
+
+                box.appendChild(dots);
+
+            }
+
+            addButton(
+
+                String(page),
+
+                page,
+
+                false,
+
+                page === currentPage
+
+            );
+
+            previousPage = page;
+
+        });
+
+
+        addButton(
+
+            "»",
+
+            currentPage + 1,
+
+            currentPage === pages
+
         );
 
     }
 
-    add(
-        "&raquo;",
-        currentPage + 1,
-        currentPage === pages
-    );
 
-}
+    // ==========================================
+    // FILTER EVENTS
+    // ==========================================
 
+    document.getElementById("filterSelect")
 
-// FILTER EVENTS
-
-document.getElementById("filterSelect")
-    .addEventListener("change", filterRecords);
-
-document.getElementById("recordSearch")
-    .addEventListener("input", filterRecords);
+        .addEventListener("change", filterRecords);
 
 
-// SEARCH VEHICLE
+    document.getElementById("recordSearch")
 
-function searchVehicle() {
+        .addEventListener("input", filterRecords);
 
-    const id =
-        document.getElementById("vehicleSearch").value.trim();
 
-    const out =
-        document.getElementById("searchResult");
+    // ==========================================
+    // SEARCH VEHICLE
+    // ==========================================
 
-    if (!id) {
+    const searchPageSize = 10;
 
-        out.textContent = "Please enter a Vehicle ID.";
+    let searchMatches = [];
 
-        return;
+    let searchPage = 1;
+
+    let searchedVehicleId = "";
+
+
+    function searchVehicle() {
+
+        const input = document.getElementById("vehicleSearch");
+
+        const out = document.getElementById("searchResult");
+
+        if (!input || !out) return;
+
+        const id = input.value.trim();
+
+        if (!id) {
+
+            out.textContent = "Please enter a Vehicle ID.";
+
+            return;
+
+        }
+
+        searchedVehicleId = id;
+
+        searchMatches = rows.filter(row =>
+
+            row.dataset.vehicle === id
+
+        );
+
+        searchPage = 1;
+
+        renderSearchResults();
 
     }
 
-    const found = rows.filter(
-        r => r.dataset.vehicle === id
-    );
 
-    if (!found.length) {
+    function renderSearchResults() {
+
+        const out = document.getElementById("searchResult");
+
+        if (!out) return;
+
+        out.innerHTML = "";
+
+        if (!searchMatches.length) {
+
+            out.textContent =
+
+                `No violations found for Vehicle ID ${searchedVehicleId}.`;
+
+            return;
+
+        }
+
+        const heading = document.createElement("h3");
+
+        heading.style.marginBottom = "15px";
+
+        heading.textContent =
+
+            `Found ${searchMatches.length} record(s) for Vehicle ID ${searchedVehicleId}`;
+
+        out.appendChild(heading);
+
+        const table = document.createElement("table");
+
+        table.innerHTML = `
+
+            <thead>
+
+                <tr>
+
+                    <th>ID</th>
+
+                    <th>Vehicle ID</th>
+
+                    <th>Violation Type</th>
+
+                    <th>Date &amp; Time</th>
+
+                    <th>Evidence</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody></tbody>
+
+        `;
+
+        const body = table.querySelector("tbody");
+
+        const start = (searchPage - 1) * searchPageSize;
+
+        searchMatches
+
+            .slice(start, start + searchPageSize)
+
+            .forEach(row => {
+
+                const clonedRow = row.cloneNode(true);
+
+                clonedRow.style.display = "";
+
+                clonedRow.classList.remove("violation-row");
+
+                const image = clonedRow.querySelector(
+                    "img.evidence-img"
+                );
+
+                if (image) {
+
+                    const source = image.getAttribute("data-src") ||
+
+                        image.getAttribute("src");
+
+                    if (source) {
+
+                        image.removeAttribute("src");
+
+                        image.setAttribute("data-src", source);
+
+                    }
+
+                }
+
+                body.appendChild(clonedRow);
+
+            });
+
+        out.appendChild(table);
+
+        const pages = Math.ceil(
+
+            searchMatches.length / searchPageSize
+
+        );
+
+        const footer = document.createElement("div");
+
+        footer.className = "table-footer";
+
+        const info = document.createElement("span");
+
+        info.textContent =
+
+            `Showing ${start + 1} - ${Math.min(
+                start + searchPageSize,
+                searchMatches.length
+            )} of ${searchMatches.length} records`;
+
+        footer.appendChild(info);
+
+        const navigation = document.createElement("div");
+
+        navigation.className = "pagination";
+
+        const previous = document.createElement("button");
+
+        previous.textContent = "Previous";
+
+        previous.disabled = searchPage === 1;
+
+        previous.onclick = function () {
+
+            searchPage--;
+
+            renderSearchResults();
+
+        };
+
+        const next = document.createElement("button");
+
+        next.textContent = "Next";
+
+        next.disabled = searchPage >= pages;
+
+        next.onclick = function () {
+
+            searchPage++;
+
+            renderSearchResults();
+
+        };
+
+        navigation.appendChild(previous);
+
+        navigation.appendChild(next);
+
+        footer.appendChild(navigation);
+
+        out.appendChild(footer);
+
+        loadVisibleEvidence();
+
+    }
+
+
+    // ==========================================
+    // CLEAR SEARCH
+    // ==========================================
+
+    function clearVehicleSearch() {
+
+        const input = document.getElementById("vehicleSearch");
+
+        const out = document.getElementById("searchResult");
+
+        if (!input || !out) return;
+
+        input.value = "";
+
+        searchMatches = [];
+
+        searchPage = 1;
+
+        searchedVehicleId = "";
 
         out.textContent =
-            `No violations found for Vehicle ID ${id}.`;
 
-        return;
+            "Enter a Vehicle ID to search the records.";
 
     }
 
-    out.innerHTML =
-        `<h3 style="margin-bottom:15px">
-        Found ${found.length} record(s) for Vehicle ID ${id}
-        </h3>`;
 
-    const table = document.createElement("table");
+    const vehicleSearchInput = document.getElementById(
+        "vehicleSearch"
+    );
 
-    table.innerHTML = `
+    if (vehicleSearchInput) {
 
-        <thead>
+        vehicleSearchInput.addEventListener("keydown", event => {
 
-            <tr>
-                <th>ID</th>
-                <th>Vehicle ID</th>
-                <th>Violation Type</th>
-                <th>Date & Time</th>
-                <th>Evidence</th>
-                <th>Action</th>
-            </tr>
+            if (event.key === "Enter") {
 
-        </thead>
+                event.preventDefault();
 
-        <tbody></tbody>
+                searchVehicle();
 
-    `;
+            }
 
-    const body = table.querySelector("tbody");
+        });
 
-    found.forEach(r => {
-
-        body.appendChild(r.cloneNode(true));
-
-    });
-
-    out.appendChild(table);
-
-}
-
-
-// CLEAR SEARCH
-
-function clearVehicleSearch() {
-
-    document.getElementById("vehicleSearch").value = "";
-
-    document.getElementById("searchResult").textContent =
-        "Enter a Vehicle ID to search the records.";
-
-}
-
-
-// AUTOMATIC REFRESH
-
-let refreshTimer = null;
-const autoRefreshUrl = {{ auto_refresh_url|tojson }};
-
-function refreshDashboard() {
-    window.location.assign(autoRefreshUrl);
-}
-
-
-function applyRefreshSettings() {
-
-    if (refreshTimer) {
-        clearInterval(refreshTimer);
     }
 
-    const enabled =
-        document.getElementById("autoRefresh").checked;
 
-    const seconds =
-        Number(document.getElementById("refreshInterval").value);
+    // ==========================================
+    // AUTOMATIC REFRESH
+    // ==========================================
 
-    if (enabled && seconds > 0) {
+    let refreshTimer = null;
 
-        refreshTimer = setInterval(
-            refreshDashboard,
-            seconds * 1000
+    const autoRefreshUrl = {{ auto_refresh_url|tojson }};
+
+
+    function refreshDashboard() {
+
+        window.location.assign(autoRefreshUrl);
+
+    }
+
+
+    function applyRefreshSettings() {
+
+        if (refreshTimer) {
+
+            clearInterval(refreshTimer);
+
+            refreshTimer = null;
+
+        }
+
+        const enabled = document.getElementById(
+            "autoRefresh"
+        ).checked;
+
+        const seconds = Number(
+
+            document.getElementById("refreshInterval").value
+
         );
 
+        if (enabled && seconds > 0) {
+
+            refreshTimer = setInterval(
+
+                refreshDashboard,
+
+                seconds * 1000
+
+            );
+
+        }
+
     }
 
-}
+
+    // ==========================================
+    // SAVE SETTINGS
+    // ==========================================
+
+    function saveSettings() {
+
+        try {
+
+            localStorage.setItem(
+
+                "autoRefresh",
+
+                document.getElementById("autoRefresh").checked
+
+            );
+
+            localStorage.setItem(
+
+                "refreshInterval",
+
+                document.getElementById("refreshInterval").value
+
+            );
+
+            document.getElementById("settingsMessage").textContent =
+
+                "Settings saved successfully.";
+
+        } catch (error) {
+
+            document.getElementById("settingsMessage").textContent =
+
+                "Settings applied for this session.";
+
+        }
+
+        applyRefreshSettings();
+
+    }
 
 
-// SAVE SETTINGS
+    // ==========================================
+    // LOAD SAVED SETTINGS
+    // ==========================================
 
-function saveSettings() {
+    function loadSavedSettings() {
 
-    localStorage.setItem(
-        "autoRefresh",
-        document.getElementById("autoRefresh").checked
-    );
+        try {
 
-    localStorage.setItem(
-        "refreshInterval",
-        document.getElementById("refreshInterval").value
-    );
+            const refreshPreferenceVersion = "1";
 
-    applyRefreshSettings();
+            if (
 
-    document.getElementById("settingsMessage").textContent =
-        "Settings saved successfully.";
+                localStorage.getItem("autoRefreshPreferenceVersion")
 
-}
+                !== refreshPreferenceVersion
+
+            ) {
+
+                localStorage.setItem(
+
+                    "autoRefresh",
+
+                    "false"
+
+                );
+
+                localStorage.setItem(
+
+                    "autoRefreshPreferenceVersion",
+
+                    refreshPreferenceVersion
+
+                );
+
+            }
+
+            const savedAuto = localStorage.getItem("autoRefresh");
+
+            const savedInterval = localStorage.getItem(
+                "refreshInterval"
+            );
+
+            if (savedAuto !== null) {
+
+                document.getElementById("autoRefresh").checked =
+
+                    savedAuto === "true";
+
+            }
+
+            if (
+
+                savedInterval !== null &&
+
+                ["10", "20", "30", "60"].includes(savedInterval)
+
+            ) {
+
+                document.getElementById("refreshInterval").value =
+
+                    savedInterval;
+
+            }
+
+        } catch (error) {
+
+            console.warn("Saved settings unavailable.", error);
+
+        }
+
+        applyRefreshSettings();
+
+    }
 
 
-// LOAD SAVED SETTINGS
+    // ==========================================
+    // INITIAL PAGE DISPLAY
+    // ==========================================
 
-const refreshPreferenceVersion = "1";
-if (
-    localStorage.getItem("autoRefreshPreferenceVersion")
-    !== refreshPreferenceVersion
-) {
-    localStorage.setItem("autoRefresh", "false");
-    localStorage.setItem(
-        "autoRefreshPreferenceVersion",
-        refreshPreferenceVersion
-    );
-}
+    filterRecords();
 
-const savedAuto = localStorage.getItem("autoRefresh");
+    loadSavedSettings();
 
-const savedInterval = localStorage.getItem("refreshInterval");
+    loadVisibleEvidence();
 
-if (savedAuto !== null) {
-
-    document.getElementById("autoRefresh").checked =
-        savedAuto === "true";
-
-}
-
-if (savedInterval !== null) {
-
-    document.getElementById("refreshInterval").value =
-        savedInterval;
-
-}
-
-applyRefreshSettings();
-
-
-// INITIAL DISPLAY
-
-filterRecords();
+    initializeDashboardCharts();
 
 </script>
 
