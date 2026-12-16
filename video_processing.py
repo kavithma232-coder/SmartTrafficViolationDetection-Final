@@ -743,7 +743,7 @@ def process_uploaded_video(
                         previous_lane_state is not None
                         and frame_number
                         - previous_lane_state[1]
-                        <= lane_boundary_max_gap
+                        <= lane_boundary_max_gapcv2.imwrite
                         and previous_lane_state[0]
                         != lane_side
                         and (

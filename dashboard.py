@@ -72,9 +72,10 @@ IS_RENDER = (
     or bool(os.environ.get("RENDER_SERVICE_ID"))
 )
 
-VIDEO_PROCESSING_ENABLED = os.getenv(
-    "VIDEO_PROCESSING_ENABLED", "true"
-).strip().lower() in ("true", "1", "yes", "on")
+# Enable video processing locally.
+# Disable video processing on Render.
+
+VIDEO_PROCESSING_ENABLED = not IS_RENDER
 
 VIDEO_PROCESSING_NOTICE = (
     "Online video processing is temporarily disabled "
@@ -85,15 +86,16 @@ VIDEO_PROCESSING_NOTICE = (
     "reports and dashboard functionality remain available."
 )
 
+print("Running on Render:", IS_RENDER)
+print("Video processing enabled:", VIDEO_PROCESSING_ENABLED)
+
 
 # ==========================================
 # DATABASE AND STORAGE CONFIGURATION
 # ==========================================
 
 database = Database()
-
 auth_store = AuthStore()
-
 evidence_storage = EvidenceStorage()
 
 
@@ -144,9 +146,7 @@ def csrf_token() -> str:
     token = session.get("_csrf_token")
 
     if token is None:
-
         token = secrets.token_urlsafe(32)
-
         session["_csrf_token"] = token
 
     return token
@@ -162,11 +162,9 @@ def establish_login_session(user_id):
     session.clear()
 
     if csrf:
-
         session["_csrf_token"] = csrf
 
     session["user_id"] = user_id
-
     session["dashboard_login_grant"] = True
 
 
@@ -175,14 +173,13 @@ def validate_csrf_token() -> None:
 
     if request.method == "POST":
 
-        # Prevent online video uploads before reading
-        # the uploaded file or loading the AI model.
+        # Prevent online video uploads before
+        # loading the uploaded file or AI model.
 
         if (
             request.endpoint == "video_processing_page"
             and not VIDEO_PROCESSING_ENABLED
         ):
-
             return redirect(
                 url_for("video_processing_page"),
                 code=303
@@ -200,7 +197,6 @@ def validate_csrf_token() -> None:
             supplied_token,
             stored_token
         ):
-
             abort(
                 400,
                 description="Invalid or missing CSRF token."
@@ -230,7 +226,6 @@ def login_required(view: F) -> F:
             if not auth_store.has_users():
 
                 if auth_store.use_postgres:
-
                     return redirect(url_for("login"))
 
                 return redirect(url_for("setup"))
@@ -283,7 +278,6 @@ def dashboard_visit_required(view: F) -> F:
         )
 
         if login_grant is not True and not is_auto_refresh:
-
             return redirect(url_for("login"))
 
         return view(*args, **kwargs)
@@ -302,7 +296,6 @@ def admin_required(view: F) -> F:
     def wrapped_view(*args, **kwargs):
 
         if g.user["role"] != "admin":
-
             abort(403)
 
         return view(*args, **kwargs)
@@ -323,7 +316,6 @@ def roles_required(*roles: str):
         def wrapped_view(*args, **kwargs):
 
             if g.user["role"] not in roles:
-
                 abort(403)
 
             return view(*args, **kwargs)
@@ -347,7 +339,6 @@ def valid_account_fields(
         EMAIL_PATTERN,
         email
     ):
-
         return "Enter a valid email address."
 
     if not display_name or len(display_name) > 80:
@@ -361,7 +352,6 @@ def valid_account_fields(
         password is not None
         and len(password) < PASSWORD_MIN_LENGTH
     ):
-
         return "Password must be at least 12 characters."
 
     return None
@@ -400,7 +390,7 @@ def dashboard():
 
     total = len(violations)
 
-    # Red light violations
+    # Red-light violations
 
     red_count = sum(
         1 for v in violations
@@ -417,7 +407,7 @@ def dashboard():
         )
     )
 
-    # Total unique vehicle IDs
+    # Total distinct vehicle tracking IDs
 
     vehicle_count = len(
         set(
@@ -431,7 +421,6 @@ def dashboard():
     today = datetime.now().date()
 
     labels = []
-
     daily_counts = []
 
     for offset in range(6, -1, -1):
@@ -454,11 +443,9 @@ def dashboard():
                 ).date()
 
                 if record_day == day:
-
                     count += 1
 
             except (ValueError, TypeError):
-
                 continue
 
         daily_counts.append(count)
@@ -468,34 +455,21 @@ def dashboard():
     recent_violations = violations[:5]
 
     return render_template(
-
         "dashboard.html",
-
         violations=violations,
-
         recent_violations=recent_violations,
-
         total=total,
-
         red_count=red_count,
-
         lane_count=lane_count,
-
         vehicle_count=vehicle_count,
-
         chart_labels=labels,
-
         daily_counts=daily_counts,
-
         user_role=g.user["role"],
-
         role_label=ROLE_LABELS[g.user["role"]],
-
         auto_refresh_url=url_for(
             "dashboard",
             auto_refresh=auto_refresh_token
         ),
-
     )
 
 
@@ -510,11 +484,9 @@ def setup():
     # when using Supabase PostgreSQL.
 
     if auth_store.use_postgres:
-
         return redirect(url_for("login"))
 
     if auth_store.has_users():
-
         return redirect(url_for("login"))
 
     if request.method == "POST":
@@ -605,20 +577,14 @@ def login():
         user = auth_store.get_user_by_login(email)
 
         if (
-
             selected_role in ROLES
-
             and user is not None
-
             and user["is_active"]
-
             and user["role"] == selected_role
-
             and verify_password(
                 password,
                 user["password_hash"]
             )
-
         ):
 
             establish_login_session(user["id"])
@@ -632,13 +598,10 @@ def login():
         )
 
     return render_template(
-
         "login.html",
-
         selected_role=request.form.get(
             "role", ""
         ),
-
     )
 
 
@@ -708,15 +671,10 @@ def users():
             try:
 
                 auth_store.create_user(
-
                     email,
-
                     display_name,
-
                     hash_password(password),
-
                     role
-
                 )
 
             except sqlite3.IntegrityError:
@@ -742,20 +700,14 @@ def users():
     )
 
     return render_template(
-
         "users.html",
-
         users=auth_store.list_users(),
-
         current_user_id=g.user["id"],
-
         role_labels=ROLE_LABELS,
-
         dashboard_url=url_for(
             "dashboard",
             auto_refresh=auto_refresh_token
         ),
-
     )
 
 
@@ -787,13 +739,9 @@ def update_user(user_id: int):
     )
 
     error = valid_account_fields(
-
         email,
-
         display_name,
-
         password if password else None
-
     )
 
     if error:
@@ -812,18 +760,12 @@ def update_user(user_id: int):
         try:
 
             auth_store.update_user(
-
                 user_id,
-
                 email,
-
                 display_name,
-
                 role,
-
                 hash_password(password)
                 if password else None,
-
             )
 
         except LastActiveAdministratorError:
@@ -972,10 +914,7 @@ def delete_user(user_id: int):
 # VIDEO PROCESSING
 # ==========================================
 
-@app.route(
-    "/process-video",
-    methods=["GET", "POST"]
-)
+@app.route("/process-video", methods=["GET", "POST"])
 @roles_required("admin", "traffic_officer")
 def video_processing_page():
 
@@ -1004,20 +943,14 @@ def video_processing_page():
         )
 
         return render_template(
-
             "video_processing.html",
-
             dashboard_url=url_for(
                 "dashboard",
                 auto_refresh=auto_refresh_token
             ),
-
             processed_result=None,
-
             video_processing_enabled=False,
-
             video_processing_notice=VIDEO_PROCESSING_NOTICE,
-
         )
 
     # ==========================================
@@ -1047,13 +980,9 @@ def video_processing_page():
             )
 
             processed_result = {
-
                 **processed_result,
-
                 "red_light_violations": [],
-
                 "lane_violations": [],
-
             }
 
             for (
@@ -1064,17 +993,12 @@ def video_processing_page():
             ) in violation_rows:
 
                 violation = {
-
                     "vehicle_id": vehicle_id,
-
                     "violation_type": violation_type,
-
                     "timestamp": timestamp,
-
                     "evidence_filename": os.path.basename(
                         image_path.replace("\\", "/")
                     ),
-
                 }
 
                 if violation_type == "Red Light Violation":
@@ -1084,11 +1008,8 @@ def video_processing_page():
                     ].append(violation)
 
                 elif violation_type in (
-
                     "Lane Violation",
-
                     "Potential Lane Violation",
-
                 ):
 
                     processed_result[
@@ -1105,20 +1026,14 @@ def video_processing_page():
             processed_result = None
 
         return render_template(
-
             "video_processing.html",
-
             dashboard_url=url_for(
                 "dashboard",
                 auto_refresh=auto_refresh_token
             ),
-
             processed_result=processed_result,
-
             video_processing_enabled=True,
-
             video_processing_notice="",
-
         )
 
     # ==========================================
@@ -1177,11 +1092,8 @@ def video_processing_page():
     output_filename = f"{uuid.uuid4().hex}.mp4"
 
     output_path = os.path.join(
-
         PROCESSED_VIDEO_FOLDER,
-
         output_filename
-
     )
 
     batch_id = uuid.uuid4().hex
@@ -1196,27 +1108,18 @@ def video_processing_page():
     # ==========================================
 
     with tempfile.TemporaryDirectory(
-
         prefix="video-processing-",
-
         dir=VIDEO_UPLOAD_FOLDER,
-
     ) as working_directory:
 
         source_path = os.path.join(
-
             working_directory,
-
             f"source{extension}"
-
         )
 
         evidence_folder = os.path.join(
-
             working_directory,
-
             "evidence"
-
         )
 
         try:
@@ -1224,35 +1127,21 @@ def video_processing_page():
             upload.save(source_path)
 
             result = process_uploaded_video(
-
                 source_path,
-
                 output_path,
-
                 evidence_folder,
-
                 IMAGE_FOLDER,
-
                 database,
-
                 batch_id,
-
             )
 
         except (
-
             OSError,
-
             sqlite3.Error,
-
             psycopg.Error,
-
             StorageError,
-
             VideoProcessingError,
-
             cv2.error,
-
         ):
 
             if os.path.isfile(output_path):
@@ -1281,16 +1170,12 @@ def video_processing_page():
                 url_for("video_processing_page")
             )
 
-    # Save processing results to session
+    # Save processing results to session.
 
     session["processed_video_result"] = {
-
         "batch_id": batch_id,
-
         "filename": output_filename,
-
         **result,
-
     }
 
     return redirect(
@@ -1307,13 +1192,9 @@ def video_processing_page():
 def processed_video(filename: str):
 
     response = send_from_directory(
-
         PROCESSED_VIDEO_FOLDER,
-
         filename,
-
         as_attachment=False,
-
     )
 
     response.headers["Cache-Control"] = (
@@ -1400,16 +1281,12 @@ def evidence_unavailable():
     """
 
     return Response(
-
         placeholder,
-
         mimetype="image/svg+xml",
-
         headers={
             "Cache-Control": "private, no-store",
             "X-Content-Type-Options": "nosniff"
         }
-
     )
 
 
@@ -1421,25 +1298,18 @@ def evidence_unavailable():
 @login_required
 def evidence(filename):
 
-    # Validate requested filename
+    # Validate requested filename.
 
     if (
-
         not filename
-
         or filename in (".", "..")
-
         or "/" in filename
-
         or "\\" in filename
-
         or filename != os.path.basename(filename)
-
     ):
-
         abort(404)
 
-    # Allow supported image extensions only
+    # Allow supported image extensions only.
 
     extension = os.path.splitext(
         filename
@@ -1453,7 +1323,6 @@ def evidence(filename):
     }
 
     if extension not in image_types:
-
         abort(404)
 
     # ==========================================
@@ -1477,19 +1346,13 @@ def evidence(filename):
             )
 
             if image_data is None:
-
                 return evidence_unavailable()
 
             response = send_file(
-
                 BytesIO(image_data),
-
                 mimetype=image_types[extension],
-
                 download_name=filename,
-
                 as_attachment=False
-
             )
 
             response.headers["Cache-Control"] = (
@@ -1515,21 +1378,15 @@ def evidence(filename):
     # ==========================================
 
     local_path = os.path.join(
-
         IMAGE_FOLDER,
-
         filename
-
     )
 
     if os.path.isfile(local_path):
 
         response = send_from_directory(
-
             IMAGE_FOLDER,
-
             filename
-
         )
 
         response.headers["Cache-Control"] = (
@@ -1542,7 +1399,7 @@ def evidence(filename):
 
         return response
 
-    # Return placeholder if evidence is missing
+    # Return placeholder if evidence is missing.
 
     return evidence_unavailable()
 
@@ -1552,5 +1409,4 @@ def evidence(filename):
 # ==========================================
 
 if __name__ == "__main__":
-
-    app.run(debug=False)
+    app.run(debug=False, port=5001)
